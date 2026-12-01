@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knistern Lizenzgenerator</title>
+<style>
+:root{color-scheme:dark;--bg:#13070d;--panel:#22101a;--ink:#fbeef2;--soft:#c9a3b1;--line:#3d2030;--rose:#f27a9b;--gold:#e7b79a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(800px 500px at 90% -10%,rgba(242,122,155,.18),transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",sans-serif;min-height:100vh}
+.w{max-width:860px;margin:0 auto;padding:28px 16px 70px}
+h1{font:italic 600 clamp(32px,6vw,46px)/1.05 Georgia,serif;margin:0}
+h2{font:600 22px/1.2 Georgia,serif;margin:0 0 10px}
+.sub{color:var(--soft);margin:8px 0 22px}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label span{display:block;font-size:13px;color:var(--soft);font-weight:600;margin-bottom:4px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;min-height:46px;background:#170a11;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:14px}
+input:focus,textarea:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(242,122,155,.25)}
+button{font:inherit;font-weight:700;min-height:46px;border-radius:999px;border:1px solid rgba(246,182,198,.25);background:#2c1522;color:var(--ink);padding:10px 18px;cursor:pointer}
+button.m{background:linear-gradient(135deg,#f590ab,#d9466f 55%,#a3204d);border:0;color:#fff}
+button:disabled{opacity:.4}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:10px}.chk input{width:22px;min-height:22px;accent-color:var(--rose)}
+.hint{color:var(--soft);font-size:14px}.ok{color:#9fd8cf}.er{color:#ffb0b0}.warn{border-color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+code{font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><div class="w">
+<h1>Knistern Lizenzgenerator</h1>
+<p class="sub">Nur für dich als Verkäufer. Diese Datei niemals weitergeben, sie enthält deinen geheimen Signaturschlüssel.</p>
+
+<div class="p warn" id="keyBox"></div>
+
+<div class="p" id="saleBox">
+  <h2>1. Spieldatei für einen Käufer erstellen</h2>
+  <div class="g">
+    <label><span>Name des Käufers (steht sichtbar im Spiel)</span><input id="bName" maxlength="60" placeholder="z. B. Anna und Tom Muster"></label>
+    <label><span>E-Mail des Käufers</span><input id="bMail" type="email" maxlength="80"></label>
+    <label><span>Bestellnummer oder Notiz</span><input id="bOrder" maxlength="40"></label>
+    <label><span>Deine Kontakt-E-Mail (für die Aktivierung)</span><input id="sMail" type="email" maxlength="80"></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="bAct" checked> Geräte-Aktivierung verlangen (empfohlen)</label>
+  <label style="display:block;margin-top:10px;max-width:260px"><span>Höchstens so viele Geräte</span><input id="bMax" type="number" min="1" max="10" value="3"></label>
+  <div class="row"><button class="m" id="mk">Persönliche Spieldatei erstellen</button></div>
+  <p class="hint" id="mkMsg"></p>
+  <div id="mailBox" hidden><p class="hint">Vorschlag für deine Mail an den Käufer (Datei im Anhang mitschicken):</p><textarea id="mailTxt" style="min-height:220px;font-family:inherit"></textarea><div class="row"><button id="mailCopy">Text kopieren</button></div></div>
+</div>
+
+<div class="p" id="actBox">
+  <h2>2. Gerät freischalten</h2>
+  <label><span>Gerätecode vom Käufer</span><input id="dCode" placeholder="KN-XXXX-XXXX-XXXX-XXXX" spellcheck="false"></label>
+  <div class="row"><button class="m" id="ac">Aktivierungscode erstellen</button></div>
+  <p class="hint" id="acMsg"></p>
+  <div id="acOut" hidden><textarea id="acTxt" readonly style="min-height:170px;font-family:inherit"></textarea><div class="row"><button id="acCopy">Antwort kopieren</button></div></div>
+</div>
+
+<div class="p">
+  <h2>3. Verkäufe</h2>
+  <div id="sales"></div>
+  <div class="row"><button id="csv">Als CSV speichern</button></div>
+</div>
+</div>
+
+<script>
+{
+const TEMPLATE_B64="__TEMPLATE_B64__";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem("kg_"+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem("kg_"+k,JSON.stringify(v))}catch(e){}};
+const rcode=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x%32]).join("");
+const b2b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const dl=(name,text,type)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+let KEY=load("key",null),SALES=load("sales",[]);
+$("sMail").value=load("smail","");
+$("sMail").onchange=()=>save("smail",$("sMail").value.trim());
+
+async function privKey(){return crypto.subtle.importKey("jwk",KEY.priv,{name:"ECDSA",namedCurve:"P-256"},false,["sign"])}
+async function sign(text){return b2b64u(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},await privKey(),new TextEncoder().encode(text)))}
+
+function renderKey(){
+  const has=!!KEY;
+  $("keyBox").innerHTML=has?`<h2>Signaturschlüssel</h2><p class="ok" style="margin:0">Schlüssel ist geladen. Alle Spieldateien und Aktivierungscodes werden damit signiert.</p>
+    <p class="hint">Sichere den Schlüssel einmal an einem sicheren Ort, zum Beispiel auf einem USB-Stick. Geht er verloren, kannst du für bereits verkaufte Dateien keine Geräte mehr freischalten.</p>
+    <div class="row"><button id="kSave">Schlüssel sichern</button><label class="chk" style="margin:0"><button id="kLoadB" type="button">Anderen Schlüssel laden</button></label><input type="file" id="kFile" accept=".json" hidden></div>`
+   :`<h2>Signaturschlüssel</h2><p>Zum Start brauchst du einen eigenen geheimen Schlüssel. Erzeuge ihn einmal neu oder lade eine Sicherung.</p>
+    <div class="row"><button class="m" id="kNew">Neuen Schlüssel erzeugen</button><button id="kLoadB" type="button">Sicherung laden</button><input type="file" id="kFile" accept=".json" hidden></div>`;
+  $("saleBox").hidden=$("actBox").hidden=!has;
+}
+$("keyBox").addEventListener("click",async e=>{
+  if(e.target.id==="kNew"){const kp=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+    const priv=await crypto.subtle.exportKey("jwk",kp.privateKey),pub=await crypto.subtle.exportKey("jwk",kp.publicKey);
+    KEY={priv,pub:{kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y},t:new Date().toISOString()};save("key",KEY);renderKey();dl("knistern-schluessel-GEHEIM.json",JSON.stringify(KEY),"application/json")}
+  if(e.target.id==="kSave")dl("knistern-schluessel-GEHEIM.json",JSON.stringify(KEY),"application/json");
+  if(e.target.id==="kLoadB")$("kFile").click();
+});
+$("keyBox").addEventListener("change",async e=>{if(e.target.id!=="kFile")return;const f=e.target.files[0];if(!f)return;
+  try{const k=JSON.parse(await f.text());if(!k.priv||!k.pub||k.priv.crv!=="P-256")throw 0;KEY=k;save("key",KEY);renderKey()}catch(x){alertMsg("Die Datei ist keine gültige Schlüsselsicherung.")}});
+function alertMsg(t){$("mkMsg").textContent=t}
+
+function template(){return new TextDecoder().decode(Uint8Array.from(atob(TEMPLATE_B64),c=>c.charCodeAt(0)))}
+const js=o=>JSON.stringify(o).replace(/</g,"\u003c");
+function fileName(n){return "Knistern-"+(n.normalize("NFKD").replace(/[^\w\s-]/g,"").trim().replace(/\s+/g,"-").slice(0,40)||"Spiel")+".html"}
+
+$("mk").onclick=async()=>{
+  const n=$("bName").value.trim();if(!n){$("mkMsg").textContent="Bitte den Namen des Käufers eintragen.";return}
+  const smail=$("sMail").value.trim();save("smail",smail);
+  const d={v:1,i:rcode(8),n,e:$("bMail").value.trim(),o:$("bOrder").value.trim(),a:$("bAct").checked,s:smail,t:new Date().toISOString().slice(0,10)};
+  const p=JSON.stringify(d),s=await sign(p);
+  let html=template();
+  if(!html.includes("/*LIC*/null/*LIC*/")||!html.includes("/*PUB*/null/*PUB*/")){$("mkMsg").textContent="Vorlage beschädigt.";return}
+  html=html.replace("/*LIC*/null/*LIC*/",js({p,s})).replace("/*PUB*/null/*PUB*/",js(KEY.pub));
+  dl(fileName(n),html,"text/html");
+  SALES.unshift({...d,max:Math.max(1,+$("bMax").value||3),acts:[]});save("sales",SALES);renderSales();
+  $("mkMsg").innerHTML=`<span class="ok">Datei „${esc(fileName(n))}“ erstellt und gespeichert. Lizenznummer ${d.i}.</span>`;
+  $("mailTxt").value=`Hallo ${n},
+
+vielen Dank für deinen Kauf. Im Anhang findest du deine persönliche Ausgabe von Knistern.
+
+So geht es los:
+1. Die Datei aus dem Anhang auf deinem Laptop oder PC speichern, zum Beispiel auf dem Schreibtisch.
+2. Doppelt anklicken. Sie öffnet sich im Browser (Chrome, Edge, Firefox oder Safari). Eine Internetverbindung ist nicht nötig.
+${d.a?`3. Beim ersten Öffnen zeigt das Spiel einen Gerätecode. Schick ihn mir einfach per Antwort auf diese Mail, du bekommst dann deinen Aktivierungscode.
+4. `:"3. "}Zum Spielen am besten das Gerät auf den Tisch legen und reihum weiterreichen.
+
+Wichtig: Die Datei ist auf deinen Namen ausgestellt und nur für dich und deine Runde bestimmt. Bitte nicht weitergeben.
+
+Viel Spaß und knisternde Abende!`;
+  $("mailBox").hidden=false;
+};
+$("mailCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("mailTxt").value)}catch(e){$("mailTxt").select()}};
+
+$("ac").onclick=async()=>{
+  const raw=$("dCode").value.toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^KN/,"");
+  if(raw.length!==16){$("acMsg").innerHTML='<span class="er">Der Gerätecode muss 16 Zeichen nach „KN“ haben.</span>';return}
+  const id=raw.slice(0,8),dev=raw.slice(8);
+  const sale=SALES.find(x=>x.i===id);
+  let note="";
+  if(!sale)note='<span class="er">Diese Lizenznummer kennt der Generator nicht. Code trotzdem erstellt, bitte prüfen, ob der Kauf in einem anderen Browser erfasst wurde.</span>';
+  else if(!sale.acts.includes(dev)&&sale.acts.length>=sale.max){$("acMsg").innerHTML=`<span class="er">${esc(sale.n)} hat schon ${sale.acts.length} von ${sale.max} Geräten aktiviert. Erhöhe die Zahl in der Verkaufsliste, wenn du ein weiteres Gerät erlauben willst.</span>`;return}
+  const s=await sign(`act|${id}|${dev}`);
+  if(sale&&!sale.acts.includes(dev)){sale.acts.push(dev);save("sales",SALES);renderSales()}
+  $("acMsg").innerHTML=(sale?`<span class="ok">Gerät ${sale.acts.indexOf(dev)+1} von ${sale.max} für ${esc(sale.n)} freigeschaltet.</span>`:"")+note;
+  $("acTxt").value=`Hallo${sale?" "+sale.n:""},
+
+hier ist dein Aktivierungscode für Knistern. Bitte komplett kopieren und im Spiel in das Feld „Aktivierungscode“ einfügen:
+
+${s}
+
+Viel Spaß!`;
+  $("acOut").hidden=false;
+};
+$("acCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("acTxt").value)}catch(e){$("acTxt").select()}};
+
+function renderSales(){
+  $("sales").innerHTML=SALES.length?`<table><tr><th>Datum</th><th>Käufer</th><th>Lizenz</th><th>Geräte</th><th></th></tr>${SALES.map((x,k)=>`<tr><td>${esc(x.t)}</td><td>${esc(x.n)}${x.o?`<br><span class="hint">${esc(x.o)}</span>`:""}</td><td><code>${esc(x.i)}</code></td><td>${x.a?`${x.acts.length} / <input type="number" min="1" max="20" value="${x.max}" data-max="${k}" style="width:64px;min-height:34px;padding:4px 6px">`:"ohne Aktivierung"}</td><td>${x.a&&x.acts.length?`<button data-reset="${k}" style="min-height:34px;padding:4px 10px;font-size:13px">Geräte leeren</button>`:""}</td></tr>`).join("")}</table>`:'<p class="hint">Noch keine Verkäufe.</p>';
+}
+$("sales").addEventListener("change",e=>{const k=e.target.dataset.max;if(k!==undefined){SALES[k].max=Math.max(1,+e.target.value||1);save("sales",SALES)}});
+$("sales").addEventListener("click",e=>{const k=e.target.dataset.reset;if(k!==undefined){SALES[k].acts=[];save("sales",SALES);renderSales()}});
+$("csv").onclick=()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  dl("knistern-verkaeufe.csv","﻿Datum;Name;E-Mail;Bestellung;Lizenz;Aktivierung;Max;Geräte\n"+SALES.map(x=>[x.t,x.n,x.e,x.o,x.i,x.a?"ja":"nein",x.max,x.acts.length].map(q).join(";")).join("\n"),"text/csv")};
+
+if(!(self.crypto&&crypto.subtle)){$("keyBox").innerHTML='<p class="er">Dieser Browser unterstützt die nötige Verschlüsselung nicht. Bitte die Datei mit Chrome, Edge oder Firefox öffnen.</p>'}
+else renderKey();
+renderSales();
+}
+</script>
+</body>
+</html>

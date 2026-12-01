@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knistern</title>
+<meta name="description" content="Knistern: das Partyspiel für offene Abende mit 2 bis 12 Erwachsenen. Läuft auf Handy und PC.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#13070d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fraunces-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/fraunces-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-600-italic.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2")}
+</style>
+<style>
+/* VOICE: sinnlich, elegant, diskret; eine Lounge-Bar spät am Abend
+   IDEA: Samtkarten mit Goldrand, wie aus einer edlen Spielbox
+   PICTURE: die große Samtkarte im Spiel; auf der Startseite zwei klingende Sektgläser
+   COLOUR and TYPE: Weinrot fast schwarz, Rosé, Altrosa-Gold als Haarlinie; Fraunces kursiv + Plus Jakarta Sans
+   LAYOUT: eine Spalte, Hero mit Gläsern, Modus-Kacheln, ruhige Formularblöcke; im Spiel Karte zuerst */
+:root{color-scheme:dark;--bg:#13070d;--panel:#22101a;--panel2:#2c1522;--ink:#fbeef2;--soft:#c9a3b1;--line:#3d2030;--rose:#f27a9b;--blush:#f6b6c6;--gold:#e7b79a;--deep:#a3204d;
+  --grad:linear-gradient(135deg,#f590ab,#d9466f 55%,#a3204d);--glow:0 14px 34px -14px rgba(217,70,111,.75)}
+:root.candle{--bg:#0b0504;--panel:#170d09;--panel2:#1f120c;--ink:#f1d9c4;--soft:#a88b74;--line:#33221a}
+:root.candle .card{filter:brightness(.72) saturate(.75) sepia(.3)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+  background:radial-gradient(900px 520px at 85% -8%,rgba(242,122,155,.2),transparent 60%),radial-gradient(800px 520px at -10% 35%,rgba(125,18,56,.38),transparent 62%),radial-gradient(700px 420px at 60% 110%,rgba(231,183,154,.1),transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;z-index:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 80px}
+h1,h2,.ct,.serif{font-family:Fraunces,Georgia,serif}
+h1{font-size:clamp(40px,8vw,64px);line-height:1;margin:0;font-weight:600;font-style:italic;letter-spacing:-.01em}
+h2{font-size:24px;margin:34px 0 12px;font-weight:600}
+.sub{color:var(--soft);margin:12px 0 0;max-width:52ch;font-size:17px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center}
+.hero svg{width:100%;max-height:220px}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.logo{width:44px;height:44px;border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:var(--glow)}
+.kicker{font-size:14px;color:var(--gold);font-weight:600}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.mode{text-align:left;align-items:flex-start;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:132px;background:var(--panel)}
+.mode b{font-size:18px;font-family:Fraunces,serif;font-weight:600}.mode span{font-size:14px;color:var(--soft);font-weight:400;line-height:1.45}
+.mode[aria-pressed=true]{border-color:var(--blush);background:linear-gradient(160deg,rgba(242,122,155,.18),transparent),var(--panel);box-shadow:0 0 0 1px var(--blush),var(--glow)}
+.ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(242,122,155,.14);border:1px solid rgba(231,183,154,.4)}
+.prow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 46px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#170a11;border:1px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;min-height:48px}
+input:focus,select:focus,textarea:focus{border-color:var(--rose);outline:none;box-shadow:0 0 0 3px rgba(242,122,155,.25)}
+textarea{min-height:76px;resize:vertical}
+:focus-visible{outline:2px solid var(--blush);outline-offset:3px}
+button,.lnk{font:inherit;font-weight:700;font-size:15px;min-height:48px;border-radius:999px;border:1px solid rgba(246,182,198,.2);background:var(--panel2);color:var(--ink);padding:10px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,border-color .2s,box-shadow .2s,background .2s}
+button:hover:not(:disabled),.lnk:hover{border-color:var(--blush);transform:translateY(-1px)}
+button.main{background:var(--grad);border:0;color:#fff;box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.35)}
+button.gold{border-color:var(--gold);color:var(--gold);background:rgba(231,183,154,.08)}
+button.x{padding:0;width:46px;font-size:20px;color:var(--soft);border-radius:14px}
+button:disabled{opacity:.35;cursor:default}
+.lab{font-size:13px;color:var(--soft);display:block;margin-bottom:5px;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btns>button{flex:1 1 120px}
+.hint{font-size:14px;color:var(--soft)}
+details{margin-top:24px}summary{cursor:pointer;font-weight:700;min-height:46px;display:flex;align-items:center;font-family:Fraunces,serif;font-size:19px}
+.clist{list-style:none;padding:0;margin:10px 0 0}.clist li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-size:15px}.clist li span{flex:1}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}.seg button{flex:1 1 90px;font-size:14px;padding:8px;min-height:44px;border-radius:14px;line-height:1.25}
+.seg button[aria-pressed=true]{background:var(--blush);color:#4a0c22;border-color:var(--blush)}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:8px 0}
+.pick{justify-content:flex-start;text-align:left;line-height:1.35;border-radius:16px;min-height:56px;font-size:16px}.pick small{font-weight:500}
+.ck{width:24px;height:24px;border-radius:8px;border:2px solid var(--soft);flex:none;display:grid;place-items:center}
+.pick[aria-pressed=true]{border-color:var(--rose);background:rgba(242,122,155,.16)}
+.pick[aria-pressed=true] .ck{background:var(--rose);border-color:var(--rose)}
+.pick[aria-pressed=true] .ck::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.wish{background:#170a11;border:1px solid var(--line);border-radius:16px;padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:36px;padding:4px 12px;font-size:13px;font-weight:600}
+.resume{margin-top:22px;border:1px solid var(--gold);background:linear-gradient(135deg,rgba(231,183,154,.12),transparent),var(--panel)}
+/* Spiel */
+.top{display:flex;flex-wrap:wrap;gap:8px}.top>*{flex:1 1 auto;font-size:14px;padding:8px 14px;min-height:42px}
+.lvls{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.lvls button{padding:6px 16px;font-size:14px;min-height:40px}.lvls button.on{background:var(--blush);color:#4a0c22;border-color:var(--blush)}
+.banner{margin:12px auto 0;max-width:560px;background:var(--panel);border:1px dashed var(--gold);border-radius:16px;padding:10px 14px;font-size:15px}
+.score{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px auto 0;max-width:560px}.score span{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-size:14px;font-weight:700}
+.card{position:relative;margin:14px auto 0;max-width:560px;min-height:min(66vh,540px);border-radius:30px;padding:26px 24px 22px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:10px;overflow:hidden;background:var(--cbg);box-shadow:0 40px 70px -34px rgba(0,0,0,.9),0 0 60px -20px var(--cglow)}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px 260px at 85% -5%,rgba(255,255,255,.22),transparent 60%),radial-gradient(380px 300px at 0% 105%,rgba(0,0,0,.35),transparent 65%)}
+.card::after{content:"";position:absolute;inset:11px;border:1px solid rgba(231,183,154,.55);border-radius:21px;pointer-events:none}
+.card>*{position:relative}
+.card[data-l="1"]{--cbg:linear-gradient(160deg,#3d1733,#702c5a 55%,#b0548a);--cglow:#b0548a}
+.card[data-l="2"]{--cbg:linear-gradient(160deg,#4f0f2a,#a3204d 55%,#e8628a);--cglow:#e8628a}
+.card[data-l="3"]{--cbg:linear-gradient(160deg,#25040f,#7d0a2c 55%,#cf1f4a);--cglow:#cf1f4a}
+.card[data-l="0"]{--cbg:linear-gradient(160deg,#3a170f,#8a3b2a 55%,#d6805f);--cglow:#d6805f}
+.card[data-l="w"]{--cbg:linear-gradient(160deg,#0f2b2b,#1e5856 55%,#4f9c93);--cglow:#4f9c93}
+.card.flip{animation:flip .5s cubic-bezier(.2,.8,.2,1)}@keyframes flip{0%{transform:perspective(1000px) rotateY(70deg) scale(.96);opacity:.3}100%{transform:none;opacity:1}}
+.who{font-size:15px;font-weight:600;opacity:.95;margin-top:10px}
+.tag{display:inline-block;font-size:13px;font-weight:700;background:rgba(0,0,0,.22);border:1px solid rgba(231,183,154,.45);color:#ffe3d6;border-radius:99px;padding:4px 12px}
+.cbody{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:200px}
+.ct{font-size:clamp(26px,5.4vw,36px);line-height:1.18;font-weight:600;text-wrap:balance;margin:6px 0}
+.ct b{font-style:italic;color:#ffe0ea}
+.timer{font-family:Fraunces,serif;font-size:clamp(44px,10vw,68px);font-weight:600;text-align:center}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.reels span{background:rgba(0,0,0,.25);border:1px solid rgba(231,183,154,.4);border-radius:16px;padding:18px 6px;text-align:center;font-weight:800;font-size:clamp(14px,3.6vw,18px)}
+#scr{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);border-radius:20px;touch-action:none;cursor:grab}
+.bottle{position:relative;width:min(100%,300px);aspect-ratio:1;margin:0 auto}
+.bottle .nm{position:absolute;transform:translate(-50%,-50%);background:rgba(0,0,0,.25);border:1px solid rgba(231,183,154,.35);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.bottle .nm.hit{background:#fff4f7;color:#8a1538}
+.bottle svg{position:absolute;inset:22%;width:56%;height:56%;transition:transform 3s cubic-bezier(.15,.7,.15,1)}
+.potato{text-align:center}.potato .big{font-family:Fraunces,serif;font-size:clamp(32px,7vw,46px);font-weight:600;font-style:italic}
+.card .btns>button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff;box-shadow:none;backdrop-filter:blur(4px)}
+.card .btns>button.main{background:#fff4f7;color:#8a1538;border:0}
+.card .btns>button.gold{border-color:var(--gold);color:#ffe3d6}
+.meter{height:8px;border-radius:99px;background:rgba(0,0,0,.28);overflow:hidden;margin-top:16px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e7b79a,#fff4f7);border-radius:99px;transition:width .6s;box-shadow:0 0 12px #fff}
+.mlab{font-size:13px;opacity:.92;margin-top:5px;display:flex;justify-content:space-between;gap:10px}
+.rate{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.card .rate button{min-height:36px;padding:4px 14px;font-size:13px;background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.25);color:#fff}
+.card .rate button[aria-pressed=true]{background:#fff4f7;color:#8a1538}
+.flash{animation:fl .6s 3}@keyframes fl{50%{filter:brightness(1.45)}}
+.ov{position:fixed;inset:0;background:rgba(14,4,9,.92);backdrop-filter:blur(6px);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;z-index:9}
+.ov h2{font-size:42px;margin:0;font-style:italic}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:22px;max-width:540px;width:100%;text-align:left;max-height:92vh;overflow:auto}
+.box h2{font-size:28px;margin:0 0 8px}
+.dots{display:flex;gap:6px;margin-top:14px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--rose)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+.pairs{display:grid;gap:10px;margin-top:16px}
+.pair{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.pair b{font-size:19px;font-family:Fraunces,serif;font-style:italic}.pair p{margin:4px 0 0;color:var(--soft)}
+.bigt{font-family:Fraunces,serif;font-size:clamp(64px,15vw,104px);font-weight:600;text-align:center;margin:16px 0 0}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.award{position:relative;border-radius:22px;padding:20px;color:#fff;background:linear-gradient(160deg,#4f0f2a,#a3204d 60%,#e8628a);overflow:hidden}
+.award::after{content:"";position:absolute;inset:8px;border:1px solid rgba(231,183,154,.5);border-radius:15px;pointer-events:none}
+.award:nth-child(2n){background:linear-gradient(160deg,#3d1733,#702c5a 60%,#b0548a)}.award:nth-child(3n){background:linear-gradient(160deg,#3a170f,#8a3b2a 60%,#d6805f)}
+.award small{display:block;opacity:.9;font-weight:600}.award b{display:block;font-family:Fraunces,serif;font-style:italic;font-size:26px;margin:6px 0 2px}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:150px;order:-1}.top,.lvls{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}.top>*,.lvls>*{flex:none}.top>*{min-height:40px}.card{min-height:min(72vh,540px)}}
+@media(prefers-reduced-motion:reduce){.flash,.card.flip{animation:none}.meter i,.bottle svg,button{transition:none}}
+.minfo h3{font-family:Fraunces,serif;font-size:22px;margin:0 0 6px;font-weight:600}
+.minfo dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px 14px;margin:10px 0 0}
+.minfo dt{color:var(--gold);font-weight:700;font-size:14px}.minfo dd{margin:0;color:var(--ink);font-size:15px}
+@media(max-width:600px){.minfo dl{grid-template-columns:minmax(0,1fr)}.minfo dd{margin-bottom:6px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="home">
+  <div class="hero">
+    <div>
+      <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.2 0 3.6 1.3 5.4 3.2C13.8 6.3 15.2 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></div><span class="kicker">Das Partyspiel für offene Abende</span></div>
+      <h1>Knistern</h1>
+      <p class="sub">Für 2 bis 12 Erwachsene. Ein Handy oder Laptop auf dem Tisch reicht, ihr reicht es einfach weiter. Was passiert, entscheidet jeder selbst.</p>
+      <div class="btns" style="max-width:360px"><button id="introB">So funktioniert es</button></div>
+    </div>
+    <svg viewBox="0 0 240 200" aria-hidden="true">
+      <defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3d6" stop-opacity=".9"/><stop offset="1" stop-color="#e7b79a" stop-opacity=".35"/></linearGradient>
+      <linearGradient id="wn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f590ab"/><stop offset="1" stop-color="#a3204d"/></linearGradient>
+      <radialGradient id="hl"><stop offset="0" stop-color="#f27a9b" stop-opacity=".45"/><stop offset="1" stop-color="#f27a9b" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="120" cy="80" r="90" fill="url(#hl)"/>
+      <g transform="rotate(-14 90 110)"><path d="M62 34h52c0 34-10 52-26 54-16-2-26-20-26-54z" fill="url(#gl)"/><path d="M66 56h44c-2 18-9 29-22 31-13-2-20-13-22-31z" fill="url(#wn)"/><rect x="86" y="88" width="4" height="56" rx="2" fill="#e7b79a"/><ellipse cx="88" cy="146" rx="22" ry="5" fill="#e7b79a"/></g>
+      <g transform="rotate(14 150 110)"><path d="M126 34h52c0 34-10 52-26 54-16-2-26-20-26-54z" fill="url(#gl)"/><path d="M130 56h44c-2 18-9 29-22 31-13-2-20-13-22-31z" fill="url(#wn)"/><rect x="150" y="88" width="4" height="56" rx="2" fill="#e7b79a"/><ellipse cx="152" cy="146" rx="22" ry="5" fill="#e7b79a"/></g>
+      <g fill="#ffe3d6"><path d="M120 14l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M98 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".7"/><path d="M146 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".7"/></g>
+    </svg>
+  </div>
+
+  <div class="panel resume" id="licBox" hidden></div>
+  <div class="panel" id="instBox" hidden style="margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 220px"><b>Als App installieren</b><br><span class="hint">Startet vom Startbildschirm, im Vollbild und offline.</span></span><a class="lnk" href="install.html" style="flex:0 0 auto">So geht's</a></div>
+
+  <div class="panel resume" id="resumeBox" hidden>
+    <b class="serif" style="font-size:20px">Ein Abend läuft noch</b>
+    <p class="hint" id="resInfo" style="margin:4px 0 0"></p>
+    <div class="btns"><button class="main" id="resGo">Fortsetzen</button><button id="resDrop">Verwerfen</button></div>
+  </div>
+
+  <h2>Spielmodus</h2>
+  <div class="modes" id="modes">
+    <button class="mode" data-m="klassik"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="#f6b6c6"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.2 0 3.6 1.3 5.4 3.2C13.8 6.3 15.2 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></div><b>Klassisch</b><span>Wahrheit, Aufgabe, Flasche, Lustautomat und Kartoffel</span></button>
+    <button class="mode" data-m="duell"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="#e7b79a"><path d="M6 3h12v4a6 6 0 0 1-12 0zM10 14h4v4h3v3H7v-3h3z"/></svg></div><b>Paarduell</b><span>Wie Klassisch, mit Punkten für jedes Paar</span></button>
+    <button class="mode" data-m="speed"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f6b6c6" stroke-width="2.4"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div><b>Speed-Dating</b><span>Feste Zeit, wechselnde Gesprächspartner, gute Fragen</span></button>
+    <button class="mode" data-m="well"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="#9fd8cf"><path d="M12 2c4 4 7 8 7 12a7 7 0 0 1-14 0c0-4 3-8 7-12z"/></svg></div><b>Wellness</b><span>Massagen und sanfte Berührungen, ganz entspannt</span></button>
+  </div>
+
+  <div class="panel minfo" id="modeInfo" style="margin-top:12px" aria-live="polite"></div>
+
+  <h2>Mitspieler</h2>
+  <div class="panel"><div id="plist"></div>
+    <div class="btns"><button id="addP">+ Person hinzufügen</button></div>
+    <p class="hint">Partner werden gegenseitig verknüpft. Wer mit wem spielen mag, legt jede Person in der geheimen Runde fest.</p>
+  </div>
+
+  <h2>Einstellungen</h2>
+  <div class="panel grid2">
+    <label id="wRule"><span class="lab">Spielweise</span>
+      <select id="oRule"><option value="alle">Offen: Paare mischen sich über geheime Matches</option><option value="paar">Paare bleiben unter sich</option></select></label>
+    <label id="wTausch"><span class="lab">Partnertausch</span>
+      <select id="oTausch"><option value="aus">Aus</option><option value="fest">Fester Tauschpartner für den Abend</option><option value="rund">Tauschpartner wechselt jede Runde</option></select></label>
+    <label id="wStart"><span class="lab">Startstufe</span>
+      <select id="oStart"><option value="1">1 Flirt</option><option value="2">2 Prickelnd</option><option value="3">3 Heiß</option></select></label>
+    <label id="wDur"><span class="lab">Spieldauer</span>
+      <select id="oDur"><option value="0">Offen, ohne Zeitplan</option><option value="60">1 Stunde</option><option value="90">1,5 Stunden</option><option value="120">2 Stunden</option><option value="180">3 Stunden</option></select></label>
+    <label id="wTempo"><span class="lab">Hitzemeter füllt sich</span>
+      <select id="oTempo"><option value="7">langsam</option><option value="11">mittel</option><option value="16">schnell</option></select></label>
+    <label id="wJok"><span class="lab">Joker pro Person</span>
+      <input id="oJok" type="number" min="0" max="10" inputmode="numeric"></label>
+    <label id="wScr"><span class="lab">Karten freirubbeln</span>
+      <select id="oScr"><option value="0">Nein, sofort zeigen</option><option value="1">Ja, mit dem Finger freirubbeln</option></select></label>
+    <label id="wSpeed"><span class="lab">Minuten pro Date</span>
+      <select id="oSpeed"><option value="2">2 Minuten</option><option value="3">3 Minuten</option><option value="5">5 Minuten</option></select></label>
+    <label id="wPin"><span class="lab">Gastgeber-PIN (optional)</span>
+      <input id="oPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="leer = keine PIN"></label>
+  </div>
+  <p class="hint" id="tHint" hidden>Partnertausch: Alle Aufgaben mit einer zweiten Person gehen an den Tauschpartner aus einem anderen Paar. Wer mit wem getauscht ist, zeigt das Spiel nie als Liste, nur auf den Karten. Getauscht wird nur, wo beide sich in der geheimen Runde gewählt haben und die Ampeln passen. Am besten klappt es mit gleich vielen Paaren.</p>
+  <p class="hint">Mit PIN können Gäste das laufende Spiel nicht beenden und keine Einstellungen oder Karten ändern.</p>
+
+  <h2>Kategorien freischalten</h2>
+  <div class="panel">
+    <p class="hint" style="margin-top:0">Nur freigeschaltete Kategorien kommen ins Spiel. Eigene Pakete bekommen zusätzlich eine eigene Ampelfrage in der geheimen Runde, damit jede Person selbst entscheidet.</p>
+    <div id="packList"></div>
+    <div class="btns">
+      <label class="lnk" for="pkFile" style="flex:1 1 160px">Paketdatei laden</label><input type="file" id="pkFile" accept=".txt,.md,.text,.csv,.json,.rtf,.docx,.pdf,text/plain,application/pdf,application/rtf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+      <button id="pkSave" hidden>Alle eigenen Pakete als Datei sichern</button>
+      <button id="pkCopy">Alle eigenen Pakete als Code kopieren</button>
+    </div>
+    <p class="hint" id="pkMsg">Erlaubt sind Textdateien, Word (.docx), PDF und RTF. Inhalt ist entweder eine Knistern-Sicherung oder eine Liste mit einer Aufgabe pro Zeile, auch mit mehreren Abschnitten "Hier sind … Aufgaben für die Kategorie …".</p>
+    <details id="impPack" style="margin-top:14px">
+      <summary>Eigenes Kartenpaket aus Text anlegen</summary>
+      <p class="hint">Füge eine Liste mit einer Aufgabe pro Zeile ein. Enthält der Text mehrere Abschnitte wie "Hier sind 100 Aufgaben für die Kategorie …", legt das Spiel automatisch ein Paket pro Kategorie an, mit unverfänglichem Namen, passender Stufe und eigener Ampelfrage. Nummern, Überschriften, doppelte und fast gleiche Zeilen entfernt es selbst, ebenso Aufgaben mit Unbeteiligten (Fenster, Straße) und Lehrer-Schüler-Rollenspiele.</p>
+      <div class="grid2">
+        <label><span class="lab">Name des Pakets</span><input id="ipName" maxlength="40" placeholder="Zum Beispiel: Fesselspiele"></label>
+        <label><span class="lab">Stufe</span><select id="ipLvl"><option value="1">1 Flirt</option><option value="2">2 Prickelnd</option><option value="3" selected>3 Heiß</option></select></label>
+        <label><span class="lab">Art</span><select id="ipT"><option value="a">Aufgabe</option><option value="w">Wahrheit</option><option value="g">Für alle</option></select></label>
+        <label><span class="lab">Ampel</span><select id="ipAmp"><option value="own">Eigene Ampelfrage für dieses Paket</option><option value="kuss">wie Küssen</option><option value="streich">wie Streicheln und Massieren</option><option value="aus">wie Ausziehen</option><option value="mehr">wie Mehr</option></select></label>
+      </div>
+      <label class="chk" style="border:0"><input type="checkbox" id="ipRep" checked> "deinen Partner" automatisch durch die zweite Person ersetzen</label>
+      <textarea id="ipText" style="min-height:140px" placeholder="Eine Aufgabe pro Zeile"></textarea>
+      <div class="btns"><button class="main" id="ipGo">Paket anlegen</button></div>
+      <p class="hint" id="ipMsg"></p>
+    </details>
+  </div>
+
+  <details class="panel" id="own">
+    <summary>Eigene Karten und Kartencodes</summary>
+    <p class="hint">{A} steht für die Person am Zug, {B} für eine zweite Person. Das Spiel wählt {B} so aus, dass beide Ampeln für die Kategorie passen.</p>
+    <div class="grid2">
+      <label><span class="lab">Stufe</span><select id="cL"><option value="0">Jede Stufe</option><option value="1">1 Flirt</option><option value="2">2 Prickelnd</option><option value="3">3 Heiß</option></select></label>
+      <label><span class="lab">Art</span><select id="cT"><option value="w">Wahrheit</option><option value="a">Aufgabe</option><option value="g">Für alle</option></select></label>
+      <label><span class="lab">Kategorie (für die Ampel)</span><select id="cK"><option value="">Keine Berührung</option><option value="kuss">Küssen</option><option value="streich">Streicheln und Massieren</option><option value="aus">Ausziehen</option><option value="mehr">Mehr</option></select></label>
+      <label><span class="lab">Sekunden (Timer, optional)</span><input id="cS" type="number" min="0" max="600" inputmode="numeric"></label>
+    </div>
+    <label style="display:block;margin-top:12px"><span class="lab">Text</span><textarea id="cX" placeholder="Zum Beispiel: Erzähle {B}, was dich an diesem Abend am meisten reizt."></textarea></label>
+    <div class="btns"><button class="main" id="cAdd">Karte speichern</button></div>
+    <ul class="clist" id="cList"></ul>
+    <h2 style="font-size:19px">Kartenpaket teilen</h2>
+    <p class="hint">Kopiere deine eigenen Karten als Code und schicke ihn weiter. Wer den Code hier einfügt, bekommt die Karten dazu.</p>
+    <textarea id="code" placeholder="Hier erscheint der Code, oder füge einen Code ein."></textarea>
+    <div class="btns"><button id="expB">Meine Karten als Code</button><button id="impB">Code einlesen</button></div>
+    <p class="hint" id="codeMsg"></p>
+  </details>
+
+  <div class="btns" style="margin-top:30px"><button class="main" id="go" style="min-height:56px;font-size:17px">Weiter</button></div>
+  <p class="hint" id="err" role="alert"></p>
+  <p class="hint">Jeder darf jederzeit Nein sagen, ohne Begründung und ohne Joker. Der Pausenknopf stoppt das Spiel sofort.</p>
+  <p class="hint" id="legal" hidden style="margin-top:30px"><a href="impressum.html" style="color:var(--soft)">Impressum</a> · <a href="datenschutz.html" style="color:var(--soft)">Datenschutz</a> · <a href="agb.html" style="color:var(--soft)">AGB und Widerruf</a> · Nur für Erwachsene ab 18 Jahren</p>
+</section>
+
+<section id="secret" hidden>
+  <h1>Geheime Runde</h1>
+  <p class="sub">Jede Person wählt allein. Das Spiel zeigt später nur, was beide Seiten wollen, und verrät nie, wer wen nicht gewählt hat.</p>
+  <div class="panel" id="secBox" style="margin-top:20px"></div>
+</section>
+
+<section id="play" hidden>
+  <div class="top">
+    <button id="back">Menü</button>
+    <button id="candle" aria-pressed="false">Kerzenlicht</button>
+    <a class="lnk" id="music" href="#" target="_blank" rel="noopener">Musik</a>
+    <button id="tauschB" aria-pressed="false">Partnertausch</button>
+    <button id="wishB">Wunsch einwerfen</button>
+    <button id="mood">Stimmung</button>
+    <button id="pause">Pause</button>
+    <button id="end">Abend beenden</button>
+  </div>
+  <div class="lvls" id="lvls"></div>
+  <div class="banner" id="banner" hidden></div>
+  <div class="score" id="score" hidden></div>
+  <div class="card" id="card" data-l="1" aria-live="polite">
+    <div><span class="tag" id="tag"></span><div class="who" id="who"></div></div>
+    <div class="cbody" id="cbody">
+      <div class="ct" id="ct"></div>
+      <div class="reels" id="reels" hidden><span></span><span></span><span></span></div>
+      <div class="bottle" id="bottle" hidden></div>
+      <div class="potato" id="potato" hidden></div>
+      <div class="timer" id="tm" hidden></div>
+      <canvas id="scr" hidden aria-label="Rubbelfeld, zum Aufdecken wischen"></canvas>
+    </div>
+    <div>
+      <div class="btns" id="choose"><button class="main" id="bW">Wahrheit</button><button class="main" id="bA">Aufgabe</button><button class="gold" id="bM">Mutprobe</button><button id="bS">Lustautomat</button><button id="bF">Flasche drehen</button><button id="bP">Heiße Kartoffel</button></div>
+      <div class="btns" id="act" hidden><button id="bT" hidden>Timer starten</button><button id="bN">Nein, weiter</button><button id="bJ">Joker: neue Karte</button><button id="bG">Joker: weitergeben</button><button class="main" id="bD">Erledigt</button></div>
+      <div class="btns" id="potBtn" hidden><button class="main" id="bPass">Weitergeben!</button></div>
+      <div class="btns" id="voteB" hidden></div>
+      <div class="rate" id="rate" hidden><button id="rUp" aria-pressed="false">Gefällt mir</button><button id="rDn" aria-pressed="false">Lieber nicht</button></div>
+      <div class="meter" aria-hidden="true"><i id="heat"></i></div>
+      <div class="mlab"><span>Hitzemeter</span><span id="jok"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="speed" hidden>
+  <div class="top"><button id="spBack">Menü</button><button id="spCandle">Kerzenlicht</button><button id="spEnd">Abend beenden</button></div>
+  <h1 style="margin-top:20px;font-size:clamp(34px,6vw,48px)" id="spH">Runde 1</h1>
+  <p class="sub">Setzt euch paarweise zusammen. Wenn die Zeit um ist, wechselt ihr zur nächsten Runde.</p>
+  <div class="bigt" id="spTm">3:00</div>
+  <div class="btns"><button class="main" id="spGo">Zeit starten</button><button id="spNext">Nächste Runde</button></div>
+  <div class="pairs" id="spList"></div>
+</section>
+
+<section id="endS" hidden>
+  <h1>Urkunden des Abends</h1>
+  <p class="sub">Danke für einen tollen Abend. Diese Auszeichnungen hat das Spiel verliehen.</p>
+  <div class="awards" id="awards"></div>
+  <div class="btns" style="margin-top:22px"><button id="copy">Als Text kopieren</button><button class="main" id="again">Neues Spiel</button></div>
+  <p class="hint" id="copied"></p>
+</section>
+</div>
+
+<canvas id="fx"></canvas>
+<div class="ov" id="wOv" hidden><div class="box"><h2>Wunsch einwerfen</h2><p class="hint">Die anderen schauen bitte kurz weg. Dein Name wird nur gebraucht, damit das Spiel dich bei anonymen Wünschen heraushalten kann.</p>
+<label><span class="lab">Wer bist du?</span><select id="wWho"></select></label><div id="wForm" style="margin-top:12px"></div>
+<div class="btns"><button id="wCancel">Abbrechen</button><button class="main" id="wSave">Wunsch einwerfen</button></div></div></div>
+<div class="ov" id="pinOv" hidden><div class="box"><h2>Gastgeber-PIN</h2><p class="hint" id="pinMsg">Diese Aktion ist geschützt.</p>
+<input id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="PIN">
+<div class="btns"><button id="pinCancel">Abbrechen</button><button class="main" id="pinOk">Bestätigen</button></div></div></div>
+<div class="ov" id="intro" hidden><div class="box"><div id="inSlide"></div><div class="dots" id="inDots"></div>
+<div class="btns"><button id="inSkip">Überspringen</button><button class="main" id="inNext">Weiter</button></div></div></div>
+<div class="ov" id="unOv" hidden><div class="box"><h2>Vollversion freischalten</h2>
+<p class="hint">Die Vollversion enthält Stufe 3 Heiß, den Partnertausch, geheime Wünsche, die Kategorien Seidenbänder, Machtspiele, Bühne frei und Große Runde sowie das Hochladen eigener Pakete als Word, PDF oder Text.</p>
+<label><span class="lab">Freischaltcode</span><input id="unCode" placeholder="KN-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+<div class="btns"><button id="unClose">Später</button><button class="main" id="unGo">Freischalten</button></div>
+<p class="hint" id="unMsg" role="alert"></p>
+<p class="hint">Noch keinen Code? <a id="unBuy" href="#" target="_blank" rel="noopener" style="color:var(--blush)">Vollversion kaufen</a></p></div></div>
+<div class="ov" id="ageOv" hidden><div class="box"><h2>Nur für Erwachsene</h2><p>Knistern enthält erotische Inhalte und ist nur für Personen ab 18 Jahren bestimmt.</p>
+<div class="btns"><button id="ageNo">Ich bin unter 18</button><button class="main" id="ageYes">Ich bin 18 oder älter</button></div><p class="hint" id="ageMsg"></p></div></div>
+<div class="ov" id="ov" hidden><h2>Pause</h2><p>Alles stoppt. Weiter geht es erst, wenn alle bereit sind.</p><button class="main" id="resume">Weiterspielen</button></div>
+
+<script>
+{
+const LV={0:"Zwischendurch",1:"Flirt",2:"Prickelnd",3:"Heiß",w:"Wellness"};
+const KAT={kuss:"Küssen",streich:"Streicheln und Massieren",aus:"Ausziehen",mehr:"Mehr"};
+const MUSIC={1:"lounge chill",2:"sexy r&b",3:"sensual deep house",w:"spa massage music"};
+// [id, Name, eigene Ampel, Beschreibung]
+const PACKS=[["samt","Samtpfoten",0,"Massagen und zarte Berührungen"],["fluester","Flüsterpost",0,"Worte, Fantasien und Geflüster"],["kino","Kopfkino",0,"Kleine Rollenspiele: Fremde an der Bar, im Hotel, im Aufzug"],
+ ["seide","Seidenbänder",1,"Augenbinde und lockeres Fesseln mit weichen Tüchern"],["macht","Machtspiele",1,"Einer gibt Anweisungen, der andere folgt"],["buehne","Bühne frei",0,"Striptease und Zuschauen"],["runde","Große Runde",1,"Spiele mit drei und mehr Personen"]];
+const pOn=id=>O.pon[id]!==false&&(PREM()||FREEP.includes(id));
+const INTRO=[
+ ["Willkommen bei Knistern","Ein Gerät, das reihum geht. Wer dran ist, wählt Wahrheit, Aufgabe oder eines der Spielzeuge wie Flasche oder Lustautomat. Über drei Stufen wird es von Flirt bis heiß."],
+ ["Deine Ampel, deine Regeln","In der geheimen Runde legt jede Person allein fest, was sie mag: Küssen, Streicheln, Ausziehen und mehr. Jeweils mit Nein, nur mit dem eigenen Partner oder auch mit Matches."],
+ ["Geheime Matches","Du tippst an, mit wem du gern spielen würdest. Nur wenn beide sich gewählt haben, entsteht ein Match. Wer wen nicht gewählt hat, verrät das Spiel nie."],
+ ["Nein ist immer okay","Jede Karte darf ohne Begründung abgelehnt werden. Höher geht es nur, wenn bei der anonymen Stimmungsabfrage niemand bremst. Pause stoppt alles sofort."]];
+// [Stufe, Art, Text, Kategorie, Sekunden, Effekt, Deck]  Stufe 0 = jede Stufe, Deck "well" = Wellness
+const BASE=[
+[0,"a","Verführe {B} nur mit Worten und einem Akzent deiner Wahl."],
+[0,"a","Halte eine Liebeserklärung an den nächstbesten Gegenstand. Mit Gefühl."],
+[0,"a","Zeig deinen besten Schlafzimmerblick. Die Runde vergibt Punkte von 1 bis 10."],
+[0,"a","Mach vor, wie dein Partner flirtet. Dein Partner darf sich danach revanchieren."],
+[0,"a","Erfinde für {B} einen Kosenamen, der bis zum Ende des Abends gilt."],
+[0,"a","Sprich einen Werbespot für dich selbst als Liebhaber oder Liebhaberin.",,30],
+[0,"e","Tauschrunde! Für die nächste Runde bilden sich neue Paare aus euren Matches.",,,"swap"],
+[0,"e","Musik stopp: Alle wechseln den Platz und setzen sich neben jemand Neues."],
+[0,"e","Safer-Sex-Check: Wer zuerst zeigt, wo die Kondome liegen, darf die nächste Aufgabe verteilen."],
+[0,"e","Wer zuletzt gelacht hat, holt für alle eine neue Runde Getränke."],
+[1,"w","Was war dein erster Eindruck von {B}?"],
+[1,"w","Wie habt ihr euch als Paar kennengelernt? Die ehrliche Version, bitte."],
+[1,"w","Welche Eigenschaft findest du bei anderen sofort anziehend?"],
+[1,"w","Was war dein schrägstes Date?"],
+[1,"w","Was hat dich neugierig auf diesen Abend gemacht?"],
+[1,"a","Mache {B} ein ehrliches Kompliment, das nichts mit dem Aussehen zu tun hat."],
+[1,"a","Halte Blickkontakt mit {B}, ohne zu lachen.",,30],
+[1,"a","Flüstere {B} etwas Nettes ins Ohr.","streich"],
+[1,"a","Tanze mit {B} zu einem Lied deiner Wahl.","streich",45],
+[1,"a","Massiere {B} die Schultern.","streich",30],
+[1,"a","Gib {B} einen Kuss auf die Wange.","kuss"],
+[1,"g","Reihum nennt jeder ein Wort, das seinen Partner beschreibt."],
+[1,"g","Alle Paare geben sich einen Kuss."],
+[1,"e","Gleichzeitig: Alle Paare tanzen eng zusammen.",,30],
+[2,"w","Welche Fantasie magst du hier verraten?"],
+[2,"w","Wen in der Runde würdest du gern besser kennenlernen?"],
+[2,"w","Was macht dich bei einem Kuss schwach?"],
+[2,"w","Was war das Mutigste, das du je auf einer Party gemacht hast?"],
+[2,"w","Was wolltest du immer schon mal fragen und hast dich nie getraut?"],
+[2,"a","Küsse {B} auf die Wange und flüstere einen Wunsch für heute Abend.","kuss"],
+[2,"a","Massiere {B} den Nacken.","streich",60],
+[2,"a","Setz dich bis zu deinem nächsten Zug auf den Schoß von {B}.","streich"],
+[2,"a","Küsse {B}.","kuss",10],
+[2,"a","Lege ein Kleidungsstück deiner Wahl ab.","aus"],
+[2,"a","{B} entscheidet, welches Kleidungsstück du ablegst.","aus"],
+[2,"a","Streichle {B} mit verbundenen Augen über den Arm.","streich",30],
+[2,"g","Alle setzen sich neben jemanden, der nicht der eigene Partner ist."],
+[2,"g","Kusskette: Jeder küsst die Person rechts neben sich, wenn beide mögen. Sonst gibt es ein High Five."],
+[2,"e","Gleichzeitig: Alle Paare küssen sich.",,15],
+[3,"w","Was war dein aufregendstes Erlebnis bisher?"],
+[3,"w","Was würdest du heute Abend gern noch erleben?"],
+[3,"w","Welche Grenze ist dir wichtig, damit du dich fallen lassen kannst?"],
+[3,"w","Wen in der Runde würdest du jetzt gern küssen?"],
+[3,"a","Küsse {B} leidenschaftlich.","kuss",20],
+[3,"a","Lege zwei Kleidungsstücke ab.","aus"],
+[3,"a","Ziehe {B} ein Kleidungsstück aus, das {B} selbst aussucht.","aus"],
+[3,"a","Massiere {B} an einer Stelle, die {B} bestimmt.","streich",60],
+[3,"a","Küsse {B} am Hals, bis der Timer abläuft.","kuss",20],
+[3,"a","{B} darf dich überall dort berühren, wo deine Ampel es erlaubt.","mehr",60],
+[3,"a","Verführe {B} mit allem, was eure beiden Ampeln erlauben.","mehr",90],
+[3,"g","Alle, die mögen, legen ein Kleidungsstück ab."],
+[3,"g","Jedes Paar zeigt den anderen seinen Lieblingskuss.",,20],
+[3,"e","Tauschrunde! Neue Paare aus euren Matches, bis jeder einmal dran war.",,,"swap"],
+[0,"w","Wo lässt du dich am liebsten massieren?",,,,"well"],
+[0,"w","Welche Berührung entspannt dich sofort?",,,,"well"],
+[0,"w","Wie sieht für dich der perfekte Wellnessabend aus?",,,,"well"],
+[0,"w","Was hilft dir, richtig abzuschalten?",,,,"well"],
+[0,"a","Massiere {B} die Hände.","streich",60,,"well"],
+[0,"a","Massiere {B} den Nacken mit kleinen Kreisen.","streich",60,,"well"],
+[0,"a","Streiche {B} sanft durch die Haare.","streich",45,,"well"],
+[0,"a","Massiere {B} die Füße.","streich",60,,"well"],
+[0,"a","{B} bestimmt den Druck, du massierst die Schultern.","streich",60,,"well"],
+[0,"a","Schreibe mit dem Finger ein Wort auf den Rücken von {B}. {B} rät.","streich",,,"well"],
+[0,"a","Gib {B} eine Rückenmassage mit warmen Händen.","streich",90,,"well"],
+[0,"a","Küsse {B} sanft auf Nacken und Schultern.","kuss",30,,"well"],
+[0,"g","Massagekette: Alle setzen sich hintereinander und massieren die Schultern der Person vor sich.",,60,,"well"],
+[0,"e","Rollentausch: Wer zuletzt massiert wurde, massiert jetzt.",,,,"well"],
+[2,"a","Massiere Schultern und Nacken von {B} mit kreisenden Bewegungen.","streich",60,,,"samt"],
+[2,"a","Streiche mit den Fingerspitzen ganz langsam über die Arme von {B}.","streich",45,,,"samt"],
+[2,"a","Gib {B} eine Kopfmassage mit den Fingerkuppen.","streich",90,,,"samt"],
+[2,"a","Massiere die Füße von {B}, gern mit etwas Öl.","streich",90,,,"samt"],
+[2,"a","Massiere die Hände von {B}, jeden Finger einzeln.","streich",60,,,"samt"],
+[2,"a","Massiere Waden und Knöchel von {B} mit etwas Öl.","streich",60,,,"samt"],
+[2,"a","Fahre mit den Fingern langsam über die Schlüsselbeine von {B}.","streich",30,,,"samt"],
+[2,"a","Gib {B} eine Rückenmassage mit beiden Händen gleichzeitig.","streich",90,,,"samt"],
+[2,"a","Streiche {B} mit einer Feder über Nacken und Arme.","streich",45,,,"samt"],
+[2,"a","Küsse {B} sanft auf die Schultern.","kuss",20,,,"samt"],
+[2,"a","Streiche mit den Lippen über den Unterarm von {B}.","kuss",20,,,"samt"],
+[2,"a","Zeichne mit warmem Öl unsichtbare Muster auf den Rücken von {B}. {B} rät, was es war.","streich",60,,,"samt"],
+[3,"a","Massiere die Oberschenkel von {B} mit festem Druck.","streich",60,,,"samt"],
+[3,"a","Fahre mit den Fingernägeln sanft die Wirbelsäule von {B} entlang.","streich",45,,,"samt"],
+[3,"a","Lege deine warmen Hände auf den Bauch von {B} und streichle in Kreisen.","streich",45,,,"samt"],
+[3,"a","Massiere die Hüften von {B} mit kreisenden Bewegungen.","streich",60,,,"samt"],
+[3,"a","Massiere die Kniekehlen von {B} mit kleinen Kreisen.","streich",45,,,"samt"],
+[3,"a","Verteile warmes Öl auf dem Rücken von {B} und massiere, bis der Timer abläuft.","streich",120,,,"samt"],
+[3,"a","Streiche mit den Lippen über den Hals von {B}.","kuss",30,,,"samt"],
+[3,"a","Küsse {B} zart die Wirbelsäule entlang.","kuss",30,,,"samt"],
+[3,"a","Streiche mit den Lippen über die Innenseite der Arme von {B}.","kuss",30,,,"samt"],
+[3,"a","Massiere die Brust von {B} mit warmen Händen.","mehr",60,,,"samt"],
+[3,"a","Gib {B} eine Ganzkörper-Streichelmassage, so weit eure Ampeln reichen.","mehr",180,,,"samt"],
+[1,"a","Flüstere {B} ins Ohr, was dir an {B} heute als Erstes aufgefallen ist.","streich",,,,"fluester"],
+[2,"a","Flüstere {B} ins Ohr, was du an {B} gerade besonders anziehend findest.","streich",,,,"fluester"],
+[2,"a","Beschreibe {B} eine Minute lang, was du heute Abend gern noch erleben würdest.",,60,,,"fluester"],
+[2,"w","Welches Wort aus dem Mund deines Partners macht dich sofort schwach?",,,,,"fluester"],
+[2,"w","Welche drei Worte würdest du {B} jetzt gern ins Ohr flüstern?",,,,,"fluester"],
+[3,"a","Erzähle {B} eine Fantasie, so ausführlich, wie du magst.",,90,,,"fluester"],
+[3,"a","Beschreibe {B} eine Minute lang, was du als Nächstes gern mit {B} anstellen würdest.",,60,,,"fluester"],
+[3,"a","Erzähle eine erotische Geschichte, während du den Nacken von {B} massierst.","streich",90,,,"fluester"],
+[3,"a","Streichle die Hand von {B}. {B} beschreibt laut, wie sich das anfühlt.","streich",45,,,"fluester"],
+[3,"a","Sag {B}, wie {B} dich am liebsten berühren soll. {B} entscheidet, ob es sofort passiert.",,,,,"fluester"],
+[3,"a","{B} flüstert dir ins Ohr, was {B} sich heute noch wünscht.","streich",,,,"fluester"],
+[1,"a","Ihr seid Fremde an einer Hotelbar. Flirte mit {B}, als hättet ihr euch nie gesehen.",,90,,,"kino"],
+[1,"a","{B} ist ein Filmstar, du bist ein Fan. Bitte um ein Autogramm, so charmant wie möglich.",,45,,,"kino"],
+[2,"a","Spielt ein Blind Date: {B} kommt zu spät, du wartest schon an der Bar.",,90,,,"kino"],
+[2,"a","Du arbeitest im Spa. Biete {B} eine Behandlung an und verkaufe sie überzeugend.",,60,,,"kino"],
+[2,"a","Spielt ein heimliches Treffen: Flüstere {B} den Plan für euer geheimes Date ins Ohr.","streich",45,,,"kino"],
+[2,"a","Ihr seht euch nach zehn Jahren zum ersten Mal wieder. Begrüßt euch so, wie ihr es euch vorstellt.","kuss",,,,"kino"],
+[3,"a","Ihr steht als Fremde zusammen im Aufzug und habt vier Stockwerke Zeit.","streich",45,,,"kino"],
+[3,"a","Du bist die Chefin oder der Chef. {B} hat eine Minute, dich von einer Gehaltserhöhung zu überzeugen.",,60,,,"kino"],
+[3,"a","Ihr trefft euch als Fremde im Hotelflur. Zeig {B} ohne Worte, dass du interessiert bist.","streich",45,,,"kino"],
+[2,"a","Verbinde {B} die Augen und lass {B} raten, womit du über den Arm streichst.","p_seide",45,,,"seide"],
+[2,"a","Verbinde {B} die Augen und führe {B} langsam einmal durch den Raum.","p_seide",,,,"seide"],
+[2,"a","Verbinde {B} die Augen und lass {B} raten, wo du als Nächstes berührst.","p_seide",45,,,"seide"],
+[2,"a","Binde {B} mit einem weichen Schal locker die Handgelenke vor dem Körper und massiere die Hände.","p_seide",60,,,"seide"],
+[3,"a","Binde {B} mit einem weichen Schal locker die Hände und streichle die Arme von {B}.","p_seide",60,,,"seide"],
+[3,"a","Verbinde {B} die Augen und küsse {B} an drei Stellen. {B} rät, wo der nächste Kuss landet.","p_seide",,,,"seide"],
+[3,"a","Binde {B} die Hände hinter dem Rücken und küsse {B} in den Nacken.","p_seide",30,,,"seide"],
+[3,"a","Verbinde {B} die Augen und gib {B} eine langsame Rückenmassage.","p_seide",90,,,"seide"],
+[3,"a","Binde {B} mit einem weichen Band die Füße zusammen und streichle die Kniekehlen.","p_seide",45,,,"seide"],
+[3,"a","Verbinde {B} die Augen und berühre {B} abwechselnd mit warmen Händen und einer Feder.","p_seide",60,,,"seide"],
+[3,"a","Fessle {B} locker die Hände über dem Kopf und streichle {B} ganz langsam.","p_seide",60,,,"seide"],
+[3,"a","Verbinde {B} die Augen und führe {B} nur mit leisen Anweisungen.","p_seide",45,,,"seide"],
+[2,"a","Spielt Stop and Go: Du darfst {B} nur berühren, wenn {B} „Go“ sagt.","p_macht",60,,,"macht"],
+[2,"a","Gib {B} drei klare, charmante Anweisungen, die {B} sofort ausführt.","p_macht",,,,"macht"],
+[2,"a","{B} darf dich erst berühren, wenn du es erlaubst. Lass {B} ein bisschen warten.","p_macht",45,,,"macht"],
+[2,"a","{B} spricht dich bis zur nächsten Runde mit „Herrin“ oder „Herr“ an.","p_macht",,,,"macht"],
+[2,"a","Lass {B} vor dir knien und deine Hand küssen.","p_macht",,,,"macht"],
+[2,"a","{B} sagt nach jeder deiner Berührungen laut „Danke“.","p_macht",45,,,"macht"],
+[3,"a","Binde {B} locker die Hände und gib {B} drei Anweisungen.","p_macht",60,,,"macht"],
+[3,"a","Verbinde {B} die Augen und gib {B} leise Befehle.","p_macht",60,,,"macht"],
+[3,"a","Gib {B} die Anweisung, sich langsam auszuziehen, so weit die Ampel von {B} reicht.","p_macht",60,,,"macht"],
+[3,"a","Lass {B} vor dir knien und auf deinen nächsten Befehl warten.","p_macht",30,,,"macht"],
+[3,"a","{B} muss „Bitte“ sagen, bevor du weitermachst.","p_macht",,,,"macht"],
+[3,"a","{B} beschreibt laut, was {B} gerade gern tun würde. Du entscheidest, ob es erlaubt ist.","p_macht",,,,"macht"],
+[3,"a","{B} massiert dich, ohne selbst etwas zu bekommen.","p_macht",120,,,"macht"],
+[3,"a","Lass dich von {B} langsam ausziehen und gib dabei jede Anweisung.","p_macht",60,,,"macht"],
+[2,"a","Zeig der Runde einen kurzen Striptease bis zum ersten Kleidungsstück.","aus",45,,,"buehne"],
+[2,"a","Tanze nur für {B}. Alle anderen schauen zu.",,45,,,"buehne"],
+[2,"a","{B} schaut zu, wie du langsam ein Kleidungsstück ablegst. Beschreibe jeden Schritt.","aus",45,,,"buehne"],
+[3,"a","Zieh {B} langsam ein Kleidungsstück aus und sag dabei, was dir gefällt.","aus",,,,"buehne"],
+[3,"a","Zeig {B} deinen verführerischsten Gang einmal quer durch den Raum.",,,,,"buehne"],
+[3,"a","Striptease mit Musik: Such dir ein Lied aus und tanze für {B}.","aus",90,,,"buehne"],
+[3,"a","Führe vor dem Spiegel einen kurzen Striptease für {B} auf.","aus",60,,,"buehne"],
+[2,"g","Nur wer mag: Eine Person bekommt die Augen verbunden und rät, wer gerade ihre Hand hält.","p_runde",,,,"runde"],
+[2,"g","Nur wer mag: Alle Beteiligten massieren gleichzeitig die Schultern einer Person, die sich das wünscht.","p_runde",60,,,"runde"],
+[3,"g","Nur wer mag: Eine Person mit verbundenen Augen rät, wer sie gerade küsst oder streichelt.","p_runde",60,,,"runde"],
+[3,"g","Nur wer mag: Zwei Personen massieren gemeinsam eine dritte.","p_runde",90,,,"runde"],
+[3,"g","Nur wer mag: Zwei küssen sich, eine dritte Person streichelt dabei beide.","p_runde",30,,,"runde"],
+[3,"g","Nur wer mag: Eine Person wird Königin oder König der Runde und darf zwei Minuten lang Anweisungen geben.","p_runde",120,,,"runde"],
+[3,"g","Nur wer mag: Eine Person beschreibt laut, wie sich die Berührungen der anderen anfühlen.","p_runde",60,,,"runde"],
+[3,"g","Nur wer mag: Wer gerade dran ist, bestimmt zwei Personen, die sich küssen. Beide müssen Ja sagen.","p_runde",,,,"runde"],
+[3,"g","Nur wer mag: Alle Beteiligten streicheln gleichzeitig eine Person, die sich in die Mitte legt.","p_runde",60,,,"runde"],
+[3,"g","Nur wer mag: Zwei Personen berühren eine dritte mit verbundenen Augen abwechselnd mit einer Feder.","p_runde",60,,,"runde"]
+].map((r,i)=>({id:"b"+i,l:r[0],t:r[1],x:r[2],k:r[3]||"",s:r[4]||0,fx:r[5]||"",d:r[6]||"",p:r[7]||""}));
+const REEL={act:[["Küsse","kuss"],["Streichle","streich"],["Massiere","streich"],["Kitzle sanft","streich"]],
+  place:{1:["an der Hand","an der Schulter","am Nacken","am Arm"],2:["am Nacken","am Ohr","an der Schulter","an der Hand","am Rücken","am Hals"],3:["am Hals","am Bauch","am Rücken","an den Oberschenkeln","am Nacken","an der Taille"],w:["an den Händen","an den Füßen","am Nacken","am Rücken","an den Schultern","am Kopf"]},
+  sec:[10,20,30,45,60]};
+const QUEST=["Was war das Highlight deiner letzten Wochen?","Was bringt dich zuverlässig zum Lachen?","Was macht für dich einen gelungenen Abend aus?","Welche Musik bringt dich in Stimmung?","Was hast du zuletzt zum ersten Mal gemacht?","Was würdest du gern einmal ausprobieren?","Woran merkst du, dass dir jemand sympathisch ist?","Welcher Ort hat dich zuletzt überrascht?","Was ist dir bei neuen Bekanntschaften wichtig?","Wie bist du auf diese Runde gekommen?","Was ist dein liebstes Reiseziel und warum?","Was würde dein bester Freund über dich erzählen?","Welche kleine Geste findest du verführerisch?","Was war dein schönstes Kompliment?","Wofür bist du gerade dankbar?","Was wäre dein perfekter Sonntag?"];
+const TPL=["Verbinde {B} die Augen und …","Flüstere {B} ins Ohr, …","Tanze langsam mit {B} zu …","Küsse {B} …","Lass dich von {B} …","Massiere {B} …"];
+// [Text, Kategorie, frühestens ab Stufe, Gruppe]
+const WSUG=[
+ ["Tanze einen langsamen Song eng mit {B}.","streich",1,"Sanft"],["Flüstere {B} drei Dinge ins Ohr, die du an {B} magst.","streich",1,"Sanft"],
+ ["Füttere {B} mit einer Erdbeere, ohne die Hände zu benutzen.","kuss",1,"Sanft"],["Schreib mit dem Finger ein Wort auf den Rücken von {B}. {B} rät.","streich",1,"Sanft"],
+ ["Gib {B} eine Fußmassage, bis der Song vorbei ist.","streich",1,"Sanft"],["Stoßt an und schaut euch dabei zehn Sekunden in die Augen.","",1,"Sanft"],
+ ["Massiere {B} den Nacken mit warmem Öl.","streich",2,"Prickelnd"],["Verbinde {B} die Augen und füttere {B} mit etwas Süßem.","p_seide",2,"Prickelnd"],
+ ["Streiche {B} mit einer Feder langsam über den Rücken.","streich",2,"Prickelnd"],["Setz dich bis zur nächsten Runde auf den Schoß von {B}.","streich",2,"Prickelnd"],
+ ["Küsse {B} in den Nacken, bis der Song vorbei ist.","kuss",2,"Prickelnd"],["Flüstere {B} eine Fantasie ins Ohr.","streich",2,"Prickelnd"],
+ ["Zeig {B} einen kurzen Striptease bis zum ersten Kleidungsstück.","aus",2,"Prickelnd"],["Gib {B} drei charmante Anweisungen, die {B} befolgen muss.","p_macht",2,"Prickelnd"],
+ ["Verbinde {B} die Augen und lass {B} raten, wer küsst.","p_seide",3,"Heiß"],["Zieh {B} langsam ein Kleidungsstück aus und sag, was dir gefällt.","aus",3,"Heiß"],
+ ["Lass dir von {B} einen Striptease zeigen.","aus",3,"Heiß"],["Küsse {B} leidenschaftlich, bis der Timer abläuft.","kuss",3,"Heiß"],
+ ["Binde {B} mit einem weichen Schal die Hände und verwöhne {B} mit Streicheleinheiten.","p_seide",3,"Heiß"],["Gib {B} eine Ganzkörpermassage, so weit eure Ampeln reichen.","mehr",3,"Heiß"],
+ ["Lass {B} entscheiden, was als Nächstes mit dir passiert.","mehr",3,"Heiß"]];
+
+// Einstellungen für die Online-Fassung. In der Claude-Fassung ist alles frei.
+const CFG={gate:true,age:true,legal:true,pwa:true,api:"api/activate.php",buy:"kaufen.html"}; // buy: Adresse eurer Kaufseite
+const FREEP=["samt","fluester","kino"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem("kn3_"+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem("kn3_"+k,JSON.stringify(v))}catch(e){}};
+const drop=k=>{try{localStorage.removeItem("kn3_"+k)}catch(e){}};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let uid=Date.now();
+let P=load("p",[{id:1,n:"Sie",pa:2},{id:2,n:"Er",pa:1}]);
+let O=Object.assign({pon:{},tausch:"aus",mode:"klassik",rule:"alle",start:1,tempo:11,jok:3,scr:0,speed:3,dur:0,pin:""},load("o",{}));
+let OWN=load("c",[]);
+let PK=load("packs",[]);
+let R=load("r",{});
+let LIC=load("lic",null);
+const PREM=()=>!CFG.gate||!!(LIC&&LIC.ok);
+const maxL=()=>PREM()?3:2;
+const DEV=(()=>{let d=load("dev",null);if(!d){d=(self.crypto&&crypto.randomUUID?crypto.randomUUID():"d"+Math.random().toString(36).slice(2)+Date.now().toString(36));save("dev",d)}return d})();
+let SEC={},S=null,used={},tmr=null,secI=0,PL=[],RES=null;
+
+const show1=id=>["home","secret","play","speed","endS"].forEach(s=>$(s).hidden=s!==id);
+
+/* ---------- Kategorien und Pakete ---------- */
+const kats=()=>Object.assign({},KAT,...PACKS.filter(x=>x[2]&&pOn(x[0])).map(x=>({["p_"+x[0]]:x[1]})),...PK.filter(p=>p.on&&PREM()&&p.k.startsWith("p_")).map(p=>({[p.k]:p.n})));
+const kdesc=k=>{const b=PACKS.find(x=>"p_"+x[0]===k);if(b)return b[3];const c=PK.find(p=>p.k===k);return c&&c.ds||""};
+const packCards=()=>PK.filter(p=>p.on&&PREM()).flatMap(p=>p.cards.map((x,i)=>({id:"c"+p.id+"_"+i,l:p.lvl,t:p.t,x,k:p.k,s:0,fx:"",d:"",p:p.id})));
+const deck=()=>BASE.filter(c=>!c.p||pOn(c.p)).concat(OWN.map(c=>({...c,p:"eigene"})),packCards());
+function renderPacks(){
+  const n=id=>BASE.filter(c=>c.p===id).length;
+  $("packList").innerHTML=PACKS.map(([id,nm,,ds])=>`<div class="prow" style="grid-template-columns:minmax(0,1fr) auto"><button class="pick" data-pk="${id}" aria-pressed="${pOn(id)}"><span class="ck"></span><span>${esc(nm)}${!PREM()&&!FREEP.includes(id)?" · Vollversion":""}<br><small class="hint">${esc(ds)}</small></span></button><span class="hint">${n(id)} Karten</span></div>`).join("")+
+   PK.map(p=>`<div class="prow" style="grid-template-columns:minmax(0,1fr) auto 46px 46px"><button class="pick" data-cp="${p.id}" aria-pressed="${!!p.on}"><span class="ck"></span><span>${esc(p.n)}${p.ds?`<br><small class="hint">${esc(p.ds)}</small>`:""}</span></button><span class="hint">${p.cards.length} Karten · Stufe ${p.lvl}</span><button class="x" data-pedit="${p.id}" aria-label="Karten bearbeiten" title="Karten bearbeiten">✎</button><button class="x" data-pdel="${p.id}" aria-label="Paket löschen">×</button></div>
+   ${EDIT===p.id?`<ul class="clist">${p.cards.map((c,i)=>`<li><span>${esc(c)}</span><button class="x" data-cdel="${i}" data-of="${p.id}" aria-label="Karte löschen">×</button></li>`).join("")}</ul>`:""}`).join("");
+}
+let EDIT=null;
+$("packList").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(!PREM()&&((b.dataset.pk&&!FREEP.includes(b.dataset.pk))||b.dataset.cp)){unlock();return}
+  askPin(()=>{
+    if(b.dataset.pedit){EDIT=EDIT==b.dataset.pedit?null:+b.dataset.pedit}
+    if(b.dataset.cdel){const p=PK.find(x=>x.id==b.dataset.of);p.cards.splice(+b.dataset.cdel,1);save("packs",PK)}
+    if(b.dataset.pk){O.pon[b.dataset.pk]=!pOn(b.dataset.pk);save("o",O)}
+    if(b.dataset.cp){const p=PK.find(x=>x.id==b.dataset.cp);p.on=!p.on;save("packs",PK)}
+    if(b.dataset.pdel){PK=PK.filter(x=>x.id!=b.dataset.pdel);save("packs",PK)}
+    renderPacks()})};
+/* Unverfängliche Namen für Kategorien aus importierten Listen */
+const NAMES=[[/sinnlich|massage/i,"Samtpfoten plus",3,"a","Intimere Massagen"],[/oral/i,"Süße Versuchung",3,"a","Verwöhnen mit dem Mund"],[/dominanz|unterwerfung/i,"Machtspiele plus",3,"a","Anweisungen mit mehr Intimität"],[/bondage|fessel/i,"Seidenbänder plus",3,"a","Fesselspiele mit mehr Intimität"],
+ [/anal|prostata/i,"Geheimgang",3,"a","Po-Spiele"],[/exhibition|voyeur/i,"Bühne frei plus",3,"a","Zeigen und Zuschauen mit mehr Intimität"],[/rollenspiel|fantasie/i,"Kopfkino plus",3,"a","Rollenspiele mit mehr Intimität"],[/spielzeug|hilfsmittel/i,"Spielzeugkiste",3,"a","Erotisches Spielzeug"],
+ [/dirty talk|verbal/i,"Flüsterpost plus",3,"a","Deutliche Worte"],[/gruppe/i,"Große Runde plus",3,"g","Intime Spiele mit drei und mehr Personen"],[/masturb|selbst/i,"Solo-Show",3,"a","Selbstberührung vor Publikum"]];
+// "plus"-Pakete behalten nur, was über die fest eingebauten Karten hinausgeht
+const EXPL=/(oral|blowjob|cunnilingus|leck|after\b|anal|plug|vibrator|masturb|brustwarz|scham|genital|penis|hoden|damm|perineum|prostata|höhepunkt|orgasmus|zunge|pobacke|nackt|intim|sklav|bettel|stöhn|verwöhn|saug|spielzeug|gefesselt|innenseiten der oberschenkel)/i;
+const BAD=/(fenster|straße|von draußen|von außen|öffentlich|lehrer|schüler)/i;
+const STOP=new Set("der die das den dem des ein eine einen einem und oder mit von zu zum zur im in an am auf für bis dich dir du dein deine deinen deinem deines er sie ihn ihm ihr ihre seinen seinem partner partners b langsam sanft lang lange minuten sekunden durch".split(" "));
+const toks=l=>new Set(l.toLowerCase().replace(/[^a-zäöüß0-9 ]/g," ").split(/\s+/).filter(w=>w&&!STOP.has(w)&&!/^\d+$/.test(w)));
+const similar=(a,b)=>{let i=0;for(const w of a)if(b.has(w))i++;const u=a.size+b.size-i;return u?i/u>=.8:true};
+function splitSections(txt){
+  const secs=[];let cur=null;
+  for(const raw of txt.split(/\r?\n/)){const m=raw.match(/^\s*hier sind .*?kategorie\s+(.+?)(\s+mit\s+\d+\s+aufgaben)?\s*[.:]?\s*$/i);
+    if(m){cur={head:m[1].replace(/^[„"']|[“"']$/g,"").trim(),lines:[]};secs.push(cur);continue}
+    if(cur)cur.lines.push(raw)}
+  return secs;
+}
+let BASEK=null;
+function parseLines(txt,repl,stat,pre){
+  stat=stat||{dup:0,bad:0};
+  const seen=(pre||[]).slice(),out=[];
+  for(let l of txt.split(/\r?\n/)){l=l.trim().replace(/^\s*(\d+[.)]|[-*•])\s*/,"").trim();
+    if(!l||l.length>300||/^(hier sind|möchtest du|ja, bitte)/i.test(l))continue;
+    if(/^(möchtest|hier sind)/i.test(l))continue;
+    if(BAD.test(l)){stat.bad++;continue}
+    if(repl)l=l.replace(/deines Partners/g,"von {B}").replace(/deinen Partner/g,"{B}").replace(/deinem Partner/g,"{B}").replace(/dein Partner/g,"{B}")
+      .replace(/\bihn\/sie\b/g,"{B}").replace(/\bihm\/ihr\b/g,"{B}").replace(/\ber\/sie\b/g,"{B}");
+    const tk=toks(l);if(seen.some(o=>similar(tk,o))){stat.dup++;continue}
+    seen.push(tk);out.push(l);if(out.length>=400)break}
+  return out;
+}
+/* Pakete sichern und laden */
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim()))));
+const packFile=()=>"KNISTERN-PAKETE 1\nDiese Datei in Knistern unter \"Kategorien freischalten\" mit \"Paketdatei laden\" einlesen.\nKN2:"+
+  b64e(PK.map(p=>({n:p.n,ds:p.ds||"",lvl:p.lvl,t:p.t,own:p.k.startsWith("p_"),k:p.k.startsWith("p_")?"":p.k,on:p.on,cards:p.cards})));
+function importPacks(txt){
+  const m=txt.match(/KN2:([A-Za-z0-9+/=\s]+)/);let arr;try{arr=b64d(m[1].replace(/\s/g,""))}catch(e){return "Die Sicherung ist beschädigt oder unvollständig."}
+  if(!Array.isArray(arr))return "Die Sicherung ist ungültig.";let n=0,c=0;
+  for(const q of arr.slice(0,50)){if(!q||typeof q.n!=="string"||!Array.isArray(q.cards))continue;
+    const cards=q.cards.filter(x=>typeof x==="string"&&x.trim()&&x.length<=300).slice(0,400);if(!cards.length)continue;
+    const id=++uid,name=q.n.slice(0,40);PK=PK.filter(x=>x.n!==name);
+    PK.push({id,n:name,ds:String(q.ds||"").slice(0,80),lvl:[1,2,3].includes(q.lvl)?q.lvl:3,t:["a","w","g"].includes(q.t)?q.t:"a",k:!q.own&&KAT[q.k]?q.k:"p_"+id,on:q.on!==false,cards});n++;c+=cards.length}
+  save("packs",PK);renderPacks();return n?`${n} Pakete mit ${c} Karten geladen. Gleichnamige Pakete wurden ersetzt.`:"In der Sicherung waren keine Pakete."
+}
+let DL=null;
+try{window.claude&&claude.use("downloads").then(d=>{DL=d;$("pkSave").hidden=!d}).catch(()=>{})}catch(e){}
+$("pkSave").onclick=()=>{if(!PK.length){$("pkMsg").textContent="Es gibt noch keine eigenen Pakete.";return}
+  if(!DL){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([packFile()],{type:"text/plain"}));a.download="knistern-pakete.txt";document.body.appendChild(a);a.click();a.remove();$("pkMsg").textContent="Datei gespeichert."}catch(e){$("pkMsg").textContent="Speichern nicht möglich. Nutze Code kopieren."}return}
+  DL.save({filename:"knistern-pakete.txt",data:packFile()}).then(()=>{$("pkMsg").textContent="Datei gespeichert. Auf einem anderen Gerät einfach mit Paketdatei laden einlesen."}).catch(()=>{$("pkMsg").textContent="Speichern wurde abgebrochen oder blockiert. Nutze stattdessen Code kopieren."})};
+$("pkCopy").onclick=async()=>{if(!PK.length){$("pkMsg").textContent="Es gibt noch keine eigenen Pakete.";return}
+  try{await navigator.clipboard.writeText(packFile());$("pkMsg").textContent=`Code für ${PK.length} Pakete kopiert. Zum Laden in das Textfeld unter "Eigenes Kartenpaket aus Text anlegen" einfügen.`}
+  catch(e){$("ipText").value=packFile();$("impPack").open=true;$("pkMsg").textContent="Kopieren blockiert. Der Code steht jetzt im Textfeld darunter."}};
+/* Dateien lesen: Text, Word, PDF, RTF. Bibliotheken werden erst bei Bedarf geladen. */
+const LIB={mammoth:"lib/mammoth.browser.min.js",pdf:"lib/pdf.min.js",pdfw:"lib/pdf.worker.min.js"};
+const scripts={};
+const loadScript=src=>scripts[src]||(scripts[src]=new Promise((ok,no)=>{const el=document.createElement("script");el.src=src;el.onload=ok;el.onerror=()=>{delete scripts[src];no(new Error("load"))};document.head.appendChild(el)}));
+function rtfText(r){
+  return r.replace(/\\par[d]?\b/g,"\n").replace(/\\line\b/g,"\n")
+   .replace(/\{\\\*[^{}]*\}/g,"").replace(/\{\\(fonttbl|colortbl|stylesheet|info)[\s\S]*?\}\}/g,"")
+   .replace(/\\u(-?\d+)\??/g,(m,n)=>String.fromCharCode((+n+65536)%65536))
+   .replace(/\\'([0-9a-f]{2})/gi,(m,h)=>new TextDecoder("windows-1252").decode(new Uint8Array([parseInt(h,16)])))
+   .replace(/\\[a-z]+-?\d* ?/gi,"").replace(/[{}]/g,"").replace(/\n{3,}/g,"\n\n");
+}
+async function readAny(f){
+  const ext=(f.name.split(".").pop()||"").toLowerCase();
+  if(ext==="doc")throw new Error("Alte Word-Dateien (.doc) kann das Spiel nicht lesen. Bitte in Word als .docx oder .txt speichern.");
+  if(ext==="docx"){await loadScript(LIB.mammoth);const r=await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});return r.value}
+  if(ext==="pdf"){await loadScript(LIB.pdfw);await loadScript(LIB.pdf);
+    const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=LIB.pdfw;
+    const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;let out="";
+    for(let i=1;i<=Math.min(doc.numPages,200);i++){const tc=await (await doc.getPage(i)).getTextContent();
+      for(const it of tc.items){out+=it.str;if(it.hasEOL)out+="\n"}out+="\n"}
+    return out}
+  const t=await f.text();
+  return ext==="rtf"||/^\{\\rtf/.test(t)?rtfText(t):t;
+}
+$("pkFile").onchange=()=>{const f=$("pkFile").files[0];if(!f)return;
+  if(f.size>15e6){$("pkMsg").textContent="Die Datei ist zu groß (maximal 15 MB).";return}
+  $("pkMsg").textContent=`Lese ${f.name} …`;
+  readAny(f).then(t=>askPin(()=>{
+      if(!t||!t.trim()){$("pkMsg").textContent="In der Datei wurde kein Text gefunden. Gescannte PDFs ohne Textebene kann das Spiel nicht lesen.";return}
+      if(/KN2:/.test(t)){$("pkMsg").textContent=importPacks(t)}else{$("ipText").value=t;$("impPack").open=true;$("ipGo").click();$("pkMsg").textContent=$("ipMsg").textContent}}))
+   .catch(e=>{$("pkMsg").textContent=e.message==="load"?"Die Lesehilfe für dieses Format konnte nicht geladen werden. Bitte die Seite einmal mit Internetverbindung öffnen oder die Datei als .txt speichern.":(e.message||"Die Datei konnte nicht gelesen werden.")})
+   .finally(()=>{$("pkFile").value=""})};
+
+$("ipGo").onclick=()=>askPin(()=>{
+  if(/KN2:/.test($("ipText").value)){$("ipMsg").textContent=importPacks($("ipText").value);$("ipText").value="";return}
+  const txt=$("ipText").value,secs=splitSections(txt);BASEK=BASEK||BASE.filter(c=>c.p).map(c=>toks(c.x.replace(/\{B\}/g,"")));
+  if(secs.length&&secs.some(x=>x.lines.join("").trim())){
+    const st={dup:0,bad:0},made=[];
+    for(const sec of secs){const nm=NAMES.find(r=>r[0].test(sec.head));
+      let cards=parseLines(sec.lines.join("\n"),true,st,BASEK);
+      if(nm&&/ plus$/.test(nm[1])){const k0=cards.length;cards=cards.filter(c=>EXPL.test(c));st.dup+=k0-cards.length}
+      if(!cards.length)continue;
+      const t=nm?nm[3]:"a";if(t==="g")cards=cards.map(c=>/^nur wer mag/i.test(c)?c:"Nur wer mag: "+c);
+      else cards=cards.map(c=>c.includes("{B}")?c:c.replace(/[.!]?$/,"")+". Mit {B}.");
+      const id=++uid,name=nm?nm[1]:sec.head.slice(0,40);
+      PK=PK.filter(x=>x.n!==name);
+      PK.push({id,n:name,lvl:nm?nm[2]:3,t,k:"p_"+id,ds:nm?nm[4]:"",on:true,cards});made.push(`${name} (${cards.length})`)}
+    save("packs",PK);$("ipText").value="";renderPacks();
+    $("ipMsg").textContent=made.length?`Angelegt: ${made.join(", ")}. Entfernt: ${st.dup} doppelte oder fast gleiche Zeilen, ${st.bad} Aufgaben mit Unbeteiligten oder Schul-Rollenspiel.`:"Keine Aufgaben gefunden.";return}
+  const n=$("ipName").value.trim()||"Eigenes Paket",cards=parseLines(txt,$("ipRep").checked);
+  if(!cards.length){$("ipMsg").textContent="Keine Aufgaben gefunden. Bitte eine Aufgabe pro Zeile einfügen.";return}
+  const id=++uid,amp=$("ipAmp").value;
+  PK.push({id,n,lvl:+$("ipLvl").value,t:$("ipT").value,k:amp==="own"?"p_"+id:amp,on:true,cards});save("packs",PK);
+  $("ipText").value="";$("ipName").value="";renderPacks();
+  $("ipMsg").textContent=`Paket "${n}" mit ${cards.length} Karten angelegt. Doppelte Zeilen wurden entfernt.`});
+
+/* ---------- PIN ---------- */
+let pinCb=null;
+function askPin(cb,msg){if(!O.pin){cb();return}pinCb=cb;$("pinMsg").textContent=msg||"Diese Aktion ist geschützt.";$("pinIn").value="";$("pinOv").hidden=false;$("pinIn").focus()}
+$("pinOk").onclick=()=>{if($("pinIn").value===O.pin){$("pinOv").hidden=true;const c=pinCb;pinCb=null;c&&c()}else{$("pinMsg").textContent="Falsche PIN. Bitte noch einmal."; $("pinIn").value=""}};
+$("pinIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("pinOk").click()});
+$("pinCancel").onclick=()=>{$("pinOv").hidden=true;pinCb=null};
+
+/* ---------- Einführung ---------- */
+let inI=0;
+function intro(){inI=0;renderIntro();$("intro").hidden=false;$("inNext").focus()}
+function renderIntro(){const s=INTRO[inI];$("inSlide").innerHTML=`<h2>${esc(s[0])}</h2><p>${esc(s[1])}</p>`;
+  $("inDots").innerHTML=INTRO.map((_,i)=>`<i class="${i===inI?"on":""}"></i>`).join("");$("inNext").textContent=inI===INTRO.length-1?"Los geht's":"Weiter"}
+$("inNext").onclick=()=>{if(++inI>=INTRO.length){$("intro").hidden=true;save("intro",1)}else renderIntro()};
+$("inSkip").onclick=()=>{$("intro").hidden=true;save("intro",1)};
+$("introB").onclick=intro;
+
+/* ---------- Startseite ---------- */
+const MODEINFO={
+ klassik:["Klassisch","Das Hauptspiel für offene Abende.",[
+  ["So läuft es","Das Gerät geht reihum. Wer dran ist, wählt Wahrheit, Aufgabe oder Mutprobe, oder eines der Spielzeuge: Lustautomat, Flasche drehen, Heiße Kartoffel. Dazwischen tauchen Ereignis- und Gruppenkarten auf."],
+  ["Steigerung","Drei Stufen von Flirt über Prickelnd bis Heiß. Ist das Hitzemeter voll, stimmen alle verdeckt ab. Höher geht es nur, wenn niemand bremst."],
+  ["Sicherheit","Jede Person stellt in der geheimen Runde ihre Ampel ein und wählt verdeckt ihre Matches. Nein ist immer erlaubt, Pause stoppt alles."],
+  ["Extras","Geheime Wünsche, Partnertausch, freischaltbare Kategorien, Rubbelkarten, Urkunden am Ende."],
+  ["Ideal für","2 bis 12 Erwachsene, die einen Abend lang zusammen spielen wollen."],["Dauer","Offen oder mit Zeitplan von 1 bis 3 Stunden."]]],
+ duell:["Paarduell","Klassisch mit Punktewertung.",[
+  ["So läuft es","Alles wie im klassischen Modus, aber jedes Paar sammelt Punkte. Aufgaben zählen mehr als Wahrheiten, höhere Stufen mehr als niedrige, eine bestandene Mutprobe zählt doppelt."],
+  ["Fairness","Ein Nein kostet keine Punkte. Personen ohne Partner spielen als eigenes Team."],
+  ["Am Ende","Das Spiel kürt das Siegerpaar und verteilt Urkunden."],
+  ["Ideal für","Runden, die gern ein wenig Wettkampf und Ehrgeiz im Spiel haben."],["Dauer","Wie Klassisch, gut mit festem Zeitplan."]]],
+ speed:["Speed-Dating","Kennenlernen ohne Kartenstapel.",[
+  ["So läuft es","Das Spiel stellt Gesprächspaare zusammen und gibt jedem Paar eine Frage. Eine Uhr läuft 2, 3 oder 5 Minuten. Danach wird gewechselt, bis jeder mit jedem gesprochen hat."],
+  ["Besonderheit","Keine Berührungen, keine geheime Runde. Bei ungerader Personenzahl hat pro Runde jemand Pause. Eigene Paare sitzen höchstens einmal zusammen."],
+  ["Ideal für","Das erste Treffen einer neuen Runde, zum Beispiel auf dem Weihnachtsmarkt oder vor einem Spieleabend."],
+  ["Dauer","Bei 8 Personen 7 Runden, also etwa 25 bis 40 Minuten."]]],
+ well:["Wellness","Entspannt und zärtlich.",[
+  ["So läuft es","Ein eigener Kartenstapel mit Massagen, Streicheln und sanften Küssen. Der Lustautomat wählt nur Massage- und Streichelaktionen."],
+  ["Besonderheit","Keine Stufen und kein Ausziehen in der Grundeinstellung. Die Ampel gilt trotzdem für jede Berührung."],
+  ["Ideal für","Ruhige Abende, Paare unter sich oder als sanfter Einstieg in eine neue Runde."],
+  ["Tipp","Massageöl, Decken und leise Musik bereitlegen. Der Musik-Knopf schlägt eine passende Spotify-Suche vor."]]]};
+function renderModeInfo(){const m=MODEINFO[O.mode];
+  $("modeInfo").innerHTML=`<h3>${m[0]}</h3><p class="hint" style="margin:0">${m[1]}</p><dl>${m[2].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`}
+function renderModes(){
+  document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===O.mode));
+  const sp=O.mode==="speed",well=O.mode==="well";
+  $("wSpeed").hidden=!sp;["wRule","wTempo","wJok","wScr","wDur"].forEach(i=>$(i).hidden=sp);
+  $("wTausch").hidden=sp||O.rule!=="alle";$("packList").parentElement.hidden=sp||well;$("packList").parentElement.previousElementSibling.hidden=sp||well;$("tHint").hidden=sp||O.rule!=="alle"||O.tausch==="aus";$("wStart").hidden=sp||well;$("own").hidden=sp;
+  $("go").textContent=sp?"Speed-Dating starten":"Weiter zur geheimen Runde";renderModeInfo();
+}
+$("modes").onclick=e=>{const b=e.target.closest(".mode");if(!b)return;askPin(()=>{O.mode=b.dataset.m;save("o",O);renderModes()})};
+function renderP(){
+  $("plist").innerHTML=P.map(p=>`<div class="prow" data-id="${p.id}">
+    <input class="nm" data-k="n" value="${esc(p.n)}" aria-label="Name" placeholder="Name">
+    <select data-k="pa" aria-label="Partner"><option value="">kein Partner</option>${P.filter(q=>q.id!==p.id).map(q=>`<option value="${q.id}"${p.pa===q.id?" selected":""}>♥ ${esc(q.n||"?")}</option>`).join("")}</select>
+    <button class="x" data-del aria-label="Entfernen"${P.length<=2?" disabled":""}>×</button></div>`).join("");
+  $("addP").disabled=P.length>=12;save("p",P);
+}
+$("plist").addEventListener("input",e=>{
+  const row=e.target.closest(".prow");if(!row)return;
+  const p=P.find(q=>q.id==row.dataset.id),k=e.target.dataset.k;
+  if(k==="pa"){
+    const old=P.find(q=>q.id===p.pa);if(old)old.pa=null;
+    p.pa=e.target.value?+e.target.value:null;
+    if(p.pa){const np=P.find(q=>q.id===p.pa),prev=P.find(q=>q.id===np.pa);if(prev)prev.pa=null;np.pa=p.id}
+    renderP();
+  }else if(k==="n"){p.n=e.target.value;save("p",P);
+    clearTimeout(renderP.t);renderP.t=setTimeout(()=>{const f=document.activeElement,id=f?.closest?.(".prow")?.dataset.id,pos=f?.selectionStart;renderP();if(id){const el=document.querySelector(`.prow[data-id="${id}"] .nm`);el.focus();try{el.setSelectionRange(pos,pos)}catch(x){}}},700)}
+});
+$("plist").addEventListener("click",e=>{
+  if(!e.target.closest("[data-del]"))return;
+  const id=+e.target.closest(".prow").dataset.id;
+  P=P.filter(q=>q.id!==id);P.forEach(q=>{if(q.pa===id)q.pa=null});renderP();
+});
+$("addP").onclick=()=>{if(P.length<12){P.push({id:++uid,n:"",pa:null});renderP();document.querySelector(".prow:last-child .nm").focus()}};
+const FIELDS={oTausch:"tausch",oRule:"rule",oStart:"start",oTempo:"tempo",oJok:"jok",oScr:"scr",oSpeed:"speed",oDur:"dur"};
+for(const [id,k] of Object.entries(FIELDS)){$(id).value=O[k];$(id).addEventListener("change",()=>{const v=$(id).value;
+  askPin(()=>{O[k]=k==="rule"||k==="tausch"?v:Math.max(0,+v||0);save("o",O);$(id).value=O[k];renderModes()});$(id).value=O[k]})}
+$("oPin").value=O.pin?"••••":"";
+$("oPin").addEventListener("focus",()=>{if(O.pin&&$("oPin").value==="••••")$("oPin").value=""});
+$("oPin").addEventListener("change",()=>{const v=$("oPin").value.replace(/\D/g,"");const old=O.pin;
+  O.pin=old;askPin(()=>{O.pin=v;save("o",O);$("oPin").value=v?"••••":""},"Zum Ändern der PIN bitte die alte PIN eingeben.");if(old)$("oPin").value="••••"});
+$("own").addEventListener("toggle",()=>{if($("own").open&&O.pin&&!$("own").dataset.ok){$("own").open=false;askPin(()=>{$("own").dataset.ok=1;$("own").open=true})}});
+
+function renderOwn(){
+  $("cList").innerHTML=OWN.length?OWN.map((c,i)=>`<li><span>${LV[c.l]} · ${{w:"Wahrheit",a:"Aufgabe",g:"Für alle"}[c.t]}${c.k?" · "+esc(kats()[c.k]||KAT[c.k]||""):""}: ${esc(c.x)}</span><button class="x" data-i="${i}" aria-label="Karte löschen">×</button></li>`).join(""):'<li><span class="hint">Noch keine eigenen Karten.</span></li>';
+  save("c",OWN);
+}
+$("cList").onclick=e=>{const b=e.target.closest("[data-i]");if(b){OWN.splice(+b.dataset.i,1);renderOwn()}};
+$("cAdd").onclick=()=>{const x=$("cX").value.trim();if(!x)return;
+  OWN.push({id:"o"+(++uid),l:+$("cL").value,t:$("cT").value,x,k:$("cK").value,s:Math.max(0,+$("cS").value||0),fx:"",d:""});
+  $("cX").value="";$("cS").value="";renderOwn()};
+/* Kartencodes */
+const enc=o=>"KN1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^KN1:/,"")))));
+$("expB").onclick=async()=>{if(!OWN.length){$("codeMsg").textContent="Du hast noch keine eigenen Karten.";return}
+  const code=enc(OWN.map(c=>[c.l,c.t,c.x,c.k,c.s]));$("code").value=code;
+  try{await navigator.clipboard.writeText(code);$("codeMsg").textContent=`Code für ${OWN.length} Karten kopiert.`}catch(e){$("codeMsg").textContent="Code steht oben im Feld. Markieren und kopieren."}};
+$("impB").onclick=()=>{try{const arr=dec($("code").value);if(!Array.isArray(arr))throw 0;let n=0;
+  for(const r of arr.slice(0,300)){const [l,t,x,k,s]=r;if(![0,1,2,3].includes(l)||!["w","a","g"].includes(t)||typeof x!=="string"||!x.trim()||x.length>300)continue;
+    if(OWN.some(c=>c.x===x))continue;OWN.push({id:"o"+(++uid),l,t,x:x.trim(),k:KAT[k]?k:"",s:Math.min(600,Math.max(0,+s||0)),fx:"",d:""});n++}
+  renderOwn();$("codeMsg").textContent=n?`${n} Karten hinzugefügt.`:"Keine neuen Karten im Code.";}catch(e){$("codeMsg").textContent="Der Code ist ungültig oder unvollständig."}};
+
+$("go").onclick=()=>{
+  PL=P.map(p=>({...p,n:(p.n||"").trim()}));
+  if(PL.length<2||PL.some(p=>!p.n)){$("err").textContent="Bitte mindestens 2 Personen eintragen und allen einen Namen geben.";return}
+  $("err").textContent="";RES=null;drop("game");$("resumeBox").hidden=true;
+  if(O.mode==="speed"){startSpeed();return}
+  SEC={};secI=0;show1("secret");handoff();scrollTo(0,0);
+};
+
+/* ---------- Spielstand ---------- */
+function saveGame(){if(!S||S.mode==="speed")return;const {cur,overA,forceB,lvlO,vote,...rest}=S;save("game",{S:rest,used,at:Date.now()})}
+function checkResume(){
+  const g=load("game",null);
+  if(!g||Date.now()-g.at>12*3600e3){drop("game");$("resumeBox").hidden=true;return}
+  $("resumeBox").hidden=false;
+  $("resInfo").textContent=`${g.S.pl.map(p=>p.n).join(", ")} · ${g.S.mode==="well"?"Wellness":"Stufe "+g.S.lvl} · Runde ${g.S.round}. Zum Fortsetzen legt jede Person ihre Ampel kurz neu fest, die geheimen Angaben werden nicht gespeichert.`;
+}
+$("resGo").onclick=()=>{const g=load("game",null);if(!g)return;RES=g;PL=g.S.pl;SEC={};secI=0;show1("secret");handoff();scrollTo(0,0)};
+$("resDrop").onclick=()=>askPin(()=>{drop("game");$("resumeBox").hidden=true});
+
+/* ---------- Wunsch-Formular ---------- */
+function wishForm(i){
+  return `<div class="wish" data-wi="${i}">
+   <textarea data-f="x" maxlength="160" aria-label="Wunsch ${i+1}" placeholder="${i?"Zweiter Wunsch, falls du einen hast":"Dein Wunsch als Aufgabe. {B} ist die zweite Person."}"></textarea>
+   <div class="grid2" style="margin:8px 0;gap:8px">
+    <select data-sug aria-label="Wunsch-Vorschlag wählen"><option value="">Vorschlag wählen …</option>${["Sanft","Prickelnd","Heiß"].map(g=>`<optgroup label="${g}">${WSUG.map((w,i)=>[w,i]).filter(([w])=>w[3]===g&&(!w[1].startsWith("p_")||kats()[w[1]])).map(([w,i])=>`<option value="${i}">${esc(w[0].replace(/\{B\}/g,"B"))}</option>`).join("")}</optgroup>`).join("")}</select>
+    <button type="button" class="chip" data-rnd style="min-height:48px">Zufälliger Vorschlag</button></div>
+   <div class="chips" style="margin:0 0 8px">${TPL.map(t=>`<button type="button" class="chip" data-tpl="${esc(t)}">${esc(t.replace("{B}","B"))}</button>`).join("")}</div>
+   <div class="grid2">
+    <label><span class="lab">Kategorie für die Ampel</span><select data-f="k"><option value="">ohne Berührung</option>${Object.entries(kats()).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
+    <label><span class="lab">Frühestens ab</span><select data-f="min"><option value="1">Stufe 1 Flirt</option><option value="2" selected>Stufe 2 Prickelnd</option><option value="3">Stufe 3 Heiß</option></select></label>
+    <label><span class="lab">Wie geheim?</span><select data-f="mode"><option value="anon">Anonym, ich bleibe ganz draußen</option><option value="mit" selected>Anonym, ich darf zufällig dabei sein</option><option value="offen">Offen: Ich bin {B}, mein Name wird gezeigt</option></select></label>
+   </div></div>`;
+}
+const readWish=(el,from)=>{const g=f=>el.querySelector(`[data-f="${f}"]`).value;return {id:"w"+(++uid),x:g("x").trim(),k:g("k"),min:+g("min"),mode:g("mode"),from}};
+function applySug(box,i){const w=WSUG[i];if(!w)return;box.querySelector('[data-f="x"]').value=w[0];
+  const k=box.querySelector('[data-f="k"]');if([...k.options].some(o=>o.value===w[1]))k.value=w[1];box.querySelector('[data-f="min"]').value=w[2]}
+document.addEventListener("change",e=>{const sg=e.target.closest("[data-sug]");if(sg&&sg.value!=="")applySug(sg.closest(".wish"),+sg.value)});
+document.addEventListener("click",e=>{const r=e.target.closest("[data-rnd]");if(r){const box=r.closest(".wish"),sel=box.querySelector("[data-sug]");
+  const vals=[...sel.options].map(o=>o.value).filter(Boolean);const v=rnd(vals);sel.value=v;applySug(box,+v);return}});
+document.addEventListener("click",e=>{const c=e.target.closest(".chip[data-tpl]");if(!c)return;const ta=c.closest(".wish").querySelector("textarea");ta.value=c.dataset.tpl.replace(" …"," ");ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)});
+
+/* ---------- Geheime Runde ---------- */
+const gMode=()=>RES?RES.S.mode:O.mode, gRule=()=>RES?RES.S.rule:O.rule, gTausch=()=>RES?(RES.S.swapFix?RES.S.tausch:"aus"):O.tausch;
+function handoff(){
+  if(secI>=PL.length){$("secBox").innerHTML=`<h2 style="margin-top:0">Alle haben gewählt</h2><p>Die Auswahl gilt nur für dieses Spiel und wird nicht gespeichert.</p><div class="btns"><button class="main" id="start">${RES?"Spiel fortsetzen":"Spiel starten"}</button></div>`;return}
+  const p=PL[secI],prev=PL[secI-1];
+  $("secBox").innerHTML=`${prev?`<p class="hint">Die Auswahl von ${esc(prev.n)} ist gespeichert und versteckt.</p>`:""}<h2 style="margin-top:0">Gib das Gerät an ${esc(p.n)}</h2><p class="hint">Alle anderen schauen bitte kurz weg.</p><div class="btns"><button class="main" id="secMe">Ich bin ${esc(p.n)}</button></div>`;
+}
+function secForm(){
+  const p=PL[secI],open=gRule()==="alle",well=gMode()==="well";
+  const others=PL.filter(q=>q.id!==p.id&&q.id!==p.pa);
+  const opts=open?[[0,"Nein"],[1,"Nur mit Partner"],[2,"Auch mit Matches"]]:[[0,"Nein"],[1,"Ja"]];
+  SEC[p.id]={likes:[],wishes:[],amp:{kuss:1,streich:1,aus:well?0:1,mehr:open||well?0:1}};
+  const K=well?KAT:kats();for(const k in K)if(k.startsWith("p_"))SEC[p.id].amp[k]=0;
+  $("secBox").innerHTML=`<h2 style="margin-top:0">${esc(p.n)}, das bleibt geheim</h2>
+   ${open&&others.length?`<p><b>Mit wem würdest du gern spielen?</b> Tippe alle an, die du magst.</p><div class="btns" style="margin-top:0"><button id="pickAll" style="flex:0 1 auto">Alle auswählen</button><button id="pickNone" style="flex:0 1 auto">Keine</button></div><div class="picks">${others.map(q=>`<button class="pick" data-like="${q.id}" aria-pressed="false"><span class="ck"></span>${esc(q.n)}</button>`).join("")}</div><p class="hint">Nur gegenseitige Haken werden zu einem Match. Niemand sieht, wen du angetippt hast.</p>`:""}
+   ${gTausch()!=="aus"&&open?`<p class="hint">Heute wird getauscht: Deine Aufgaben gehen an ein gegenseitiges Match aus einem anderen Paar, und nur in den Kategorien, die ihr beide auf "Auch mit Matches" stellt.</p>`:""}
+   <p><b>Deine Ampel</b></p>
+   <p class="hint" style="margin-top:-6px">Schnellwahl für alle Kategorien, danach einzelne anpassen:</p>
+   <div class="seg" id="ampAll">${opts.map(o=>`<button data-all="${o[0]}" class="${o[0]===opts[opts.length-1][0]?"gold":""}">Alle: ${o[1]}</button>`).join("")}</div>
+   ${Object.keys(K).map(k=>`<span class="lab">${esc(K[k])}${k.startsWith("p_")?": "+esc(kdesc(k)||"eigenes Paket"):""}</span><div class="seg" data-k="${k}">${opts.map(o=>`<button data-v="${o[0]}" aria-pressed="${SEC[p.id].amp[k]===o[0]}">${o[1]}</button>`).join("")}</div>`).join("")}
+   ${well||RES?"":!PREM()?`<p class="hint"><b>Geheime Wünsche</b> gibt es in der Vollversion.</p>`:`<p><b>Deine geheimen Wünsche</b> (freiwillig)</p><p class="hint">Was möchtest du heute erleben oder sehen? Der Wunsch taucht später als Karte auf, nur bei Leuten, deren Ampel passt. Ob du dabei sein willst, entscheidest du selbst.</p>${wishForm(0)}<div style="height:10px"></div>${wishForm(1)}`}
+   <div class="btns"><button class="main" id="secOk">Fertig und verstecken</button></div>`;
+}
+$("secBox").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.id==="secMe"){secForm();return}
+  if(t.id==="start"){RES?resumeGame():startGame();return}
+  if(t.id==="pickAll"||t.id==="pickNone"){document.querySelectorAll("#secBox .pick").forEach(b=>b.setAttribute("aria-pressed",t.id==="pickAll"));return}
+  const al=t.closest("[data-all]");
+  if(al){const v=+al.dataset.all,me=SEC[PL[secI].id];document.querySelectorAll("#secBox .seg[data-k]").forEach(sg=>{me.amp[sg.dataset.k]=v;sg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===v))});return}
+  const pk=t.closest(".pick");
+  if(pk){pk.setAttribute("aria-pressed",pk.getAttribute("aria-pressed")!=="true");return}
+  const sb=t.closest(".seg button");
+  if(sb){const k=sb.parentElement.dataset.k;SEC[PL[secI].id].amp[k]=+sb.dataset.v;sb.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===sb));return}
+  if(t.id==="secOk"){const me=SEC[PL[secI].id];
+    me.likes=[...document.querySelectorAll('.pick[aria-pressed="true"]')].map(c=>+c.dataset.like);
+    me.wishes=[...$("secBox").querySelectorAll(".wish")].map(el=>readWish(el,PL[secI].id)).filter(w=>w.x);
+    $("secBox").innerHTML="";secI++;handoff();scrollTo(0,0)}
+});
+
+/* ---------- Regeln für Paarungen ---------- */
+const amp=(p,k)=>SEC[p.id]?.amp[k]??(k.startsWith("p_")?0:1);
+const match=(a,b)=>(SEC[a.id]?.likes||[]).includes(b.id)&&(SEC[b.id]?.likes||[]).includes(a.id);
+function allowed(a,b,k){
+  if(!k)return true;
+  if(a.pa===b.id)return amp(a,k)>=1&&amp(b,k)>=1;
+  return S.rule==="alle"&&match(a,b)&&amp(a,k)===2&&amp(b,k)===2;
+}
+const cur=()=>S.overA||S.pl[S.turn];
+function cands(a,c){
+  let l=S.pl.filter(b=>b.id!==a.id&&allowed(a,b,c.k));
+  if(S.forceB)return l.filter(b=>b.id===S.forceB.id);
+  const sw=(S.swapFix||S.swapLeft>0)&&S.swap[a.id];
+  if(sw&&S.swapFix)return l.filter(b=>b.id===sw);
+  if(sw&&c.k){const b=l.find(q=>q.id===sw);if(b)return [b]}
+  return l;
+}
+function pick(a,c){
+  if(c.x.includes("{B}")){const cs=cands(a,c);return cs.length?{c,b:rnd(cs)}:null}
+  if(S.forceB)return null;
+  if(c.k&&c.t==="a"&&amp(a,c.k)<1)return null;
+  if(c.k&&c.t==="g"&&S.pl.filter(p=>amp(p,c.k)>=1).length<(c.k.startsWith("p_")?3:2))return null;
+  return {c,b:null};
+}
+const wgt=c=>{const v=R[c.id]||0;return v<=-2?.05:Math.max(.2,1+v*.5)};
+const wshuf=a=>a.map(c=>[Math.random()*wgt(c),c]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);
+function draw(t){
+  const a=cur(),well=S.mode==="well",L=S.lvlO||S.lvl;
+  if(t==="a"&&!well&&!S.lvlO&&!S.forceB){
+    const av=S.wish.filter(w=>w.min<=L&&!((S.wcool[w.id]||0)>S.tc));
+    if(av.length&&Math.random()<Math.min(.7,.2+.08*S.wage)){for(const w of shuf(av)){const r=pickWish(a,w);if(r){S.wage=0;S.wcool[w.id]=S.tc+S.pl.length;return r}}}
+    S.wage++}
+  const pool=deck().filter(c=>c.t===t&&!(S.swapFix&&c.fx==="swap")&&(well?c.d==="well":c.d!=="well"&&(S.lvlO?c.l===L:(c.l===L||c.l===0))));
+  const key=(well?"w":L)+t;used[key]=used[key]||[];
+  let fresh=pool.filter(c=>!used[key].includes(c.id));
+  if(!fresh.length){used[key]=[];fresh=pool.slice()}
+  const B={};for(const c of fresh)(B[c.p||"basis"]=B[c.p||"basis"]||[]).push(c);
+  for(const g of shuf(Object.keys(B)))for(const c of wshuf(B[g])){const r=pick(a,c);if(r){used[key].push(c.id);return r}}
+  return null;
+}
+function pickWish(a,w){
+  const mode=w.mode==="offen"&&!w.x.includes("{B}")?"mit":w.mode;
+  if(mode!=="mit"&&a.id===w.from)return null;
+  const from=S.pl.find(p=>p.id===w.from);
+  const c={id:w.id,t:"a",l:0,x:w.x,k:w.k,s:0,d:"wish"};
+  const label=(mode==="offen"?`Offener Wunsch von ${from?from.n:"jemandem"}`:"Geheimer Wunsch aus der Runde")+` · ${a.n} ist dran`;
+  if(w.x.includes("{B}")){let cs=S.pl.filter(b=>b.id!==a.id&&allowed(a,b,w.k));
+    if(mode==="anon")cs=cs.filter(b=>b.id!==w.from);if(mode==="offen")cs=cs.filter(b=>b.id===w.from);
+    return cs.length?{c,b:rnd(cs),label,wish:w}:null}
+  if(w.k&&amp(a,w.k)<1)return null;
+  return {c,b:null,label,wish:w};
+}
+const fill=(x,a,b)=>esc(x).replace(/\{A\}/g,"<b>"+esc(a.n)+"</b>").replace(/\{B\}/g,b?"<b>"+esc(b.n)+"</b>":"jemandem");
+const team=p=>p.pa?Math.min(p.id,p.pa):p.id;
+const tname=k=>S.pl.filter(p=>team(p)==k).map(p=>p.n).join(" & ");
+
+/* ---------- Spiel ---------- */
+function startGame(){
+  const well=O.mode==="well";
+  S={mode:O.mode,pl:PL,rule:O.rule,lvl:well?"w":Math.min(O.start,maxL()),round:1,turn:0,heat:0,tempo:O.tempo,jokMax:O.jok,scr:+O.scr,
+     jok:Object.fromEntries(PL.map(p=>[p.id,O.jok])),swap:{},swapLeft:0,pts:{},
+     st:Object.fromEntries(PL.map(p=>[p.id,{done:0,asB:0,jok:0,mut:0,wish:0}])),
+     wish:PL.flatMap(p=>SEC[p.id]?.wishes||[]),wcool:{},tc:0,wage:0,wdone:0,
+     dur:well?0:O.dur*60e3,t0:Date.now(),asked:{},lastGE:[],tausch:O.rule==="alle"&&PREM()?O.tausch:"aus",swapFix:false,hist:{}};
+  if(S.tausch!=="aus")makeSwap();
+  used={};saveGame();show1("play");show();scrollTo(0,0);
+}
+function resumeGame(){S=RES.S;used=RES.used||{};RES=null;if(S.swapFix)makeSwap();show1("play");show();scrollTo(0,0)}
+function stopT(){clearInterval(tmr);tmr=null;$("bT").textContent="Timer starten"}
+function hideBody(){["reels","bottle","potato","tm","scr"].forEach(i=>$(i).hidden=true);$("ct").hidden=false}
+const left=()=>S.dur?Math.max(0,Math.round((S.dur-(Date.now()-S.t0))/60e3)):null;
+function renderBar(){
+  const well=S.mode==="well";
+  $("lvls").innerHTML=(well?"":[1,2,3].map(l=>`<button data-l="${l}" class="${l===S.lvl?"on":""}">${l} ${LV[l]}${l>maxL()?" · Voll":""}</button>`).join(""))+`<button data-l="frei">Freies Spiel</button>`;
+  $("heat").style.width=Math.min(100,S.heat)+"%";
+  $("music").href="https://open.spotify.com/search/"+encodeURIComponent(MUSIC[S.lvl]);
+  const on=S.swapFix||S.swapLeft>0;
+  const sw=on?Object.entries(S.swap).filter(([x,y])=>+x<+y).map(([x,y])=>esc(S.pl.find(p=>p.id==x).n)+" &amp; "+esc(S.pl.find(p=>p.id==y).n)):[];
+  $("banner").hidden=!on||(!sw.length&&!S.swapFix);
+  $("banner").innerHTML=S.swapFix?`Partnertausch ist aktiv${S.tausch==="rund"?", die Tauschpartner wechseln jede Runde":""}. Wer mit wem getauscht ist, zeigt sich erst auf den Karten.`:`Tauschrunde läuft: ${sw.join(", ")}`;
+  $("tauschB").setAttribute("aria-pressed",!!S.swapFix);$("tauschB").hidden=S.rule!=="alle";
+  $("score").hidden=S.mode!=="duell";
+  if(S.mode==="duell"){const ks=[...new Set(S.pl.map(team))];$("score").innerHTML=ks.map(k=>`<span>${esc(tname(k))}: ${S.pts[k]||0}</span>`).join("")}
+}
+function show(){
+  stopT();hideBody();
+  const a=cur(),card=$("card"),well=S.mode==="well";
+  card.dataset.l=S.lvl;card.classList.remove("flash");
+  renderBar();
+  const l=left();
+  $("tag").textContent=(well?`Wellness · Runde ${S.round}`:`Stufe ${S.lvl} · Runde ${S.round}`)+(l!==null?` · noch ${l} Min.`:"");
+  $("who").textContent=a.n+" ist dran";
+  $("ct").textContent=well?"Wahrheit oder Aufgabe? Oder lass den Automaten entscheiden.":"Wie soll es weitergehen?";
+  $("choose").hidden=false;$("act").hidden=true;$("voteB").hidden=true;$("potBtn").hidden=true;$("rate").hidden=true;
+  $("bS").hidden=!well&&S.lvl<2;$("bP").hidden=well;$("bM").hidden=well||S.lvl>=maxL();$("wishB").hidden=well;
+  $("jok").textContent=S.jokMax?`Joker ${a.n}: ${S.jok[a.id]}`:"";
+}
+function flip(){const c=$("card");c.classList.remove("flip");void c.offsetWidth;c.classList.add("flip")}
+function present(r,label){
+  const a=cur();S.cur=r;S.forceB=null;
+  if(r.c.fx==="swap")doSwap();
+  hideBody();
+  $("card").dataset.l=S.mode==="well"?"w":r.mut?Math.min(3,S.lvl+1):(r.c.t==="e"||(r.c.l===0&&r.c.d!=="wish")?0:S.lvl);
+  $("who").textContent=r.label||label||(r.c.t==="w"?a.n+" antwortet":a.n+" ist dran");
+  const rid=r.c.id&&r.c.d!=="wish"?r.c.id:null;$("rate").hidden=!rid;
+  if(rid){$("rUp").setAttribute("aria-pressed",(R[rid]||0)>0);$("rDn").setAttribute("aria-pressed",(R[rid]||0)<0)}
+  $("ct").innerHTML=r.html||fill(r.c.x,a,r.b);
+  if(r.c.fx==="swap"&&!S.swapLeft)$("ct").innerHTML+="<br><small style='font-size:17px;font-weight:600;font-family:Plus Jakarta Sans,sans-serif'>Gerade passt kein Tausch. Ihr bleibt bei euren Paaren.</small>";
+  renderBar();
+  $("choose").hidden=true;$("act").hidden=false;$("potBtn").hidden=true;$("voteB").hidden=true;
+  $("bT").hidden=!r.c.s;$("tm").hidden=!r.c.s;$("tm").textContent=r.c.s?r.c.s+" s":"";
+  const solo=r.c.t==="e"||r.c.t==="g";
+  $("bJ").disabled=solo||S.jok[a.id]<1;$("bG").disabled=solo||S.jok[a.id]<1;
+  flip();if(S.scr&&!solo)scratch();
+}
+function reveal(t,label){
+  let r=null,lab=label||"";
+  const x=Math.random();
+  if(!S.forceB&&!S.overA){if(x<.12){r=draw("e");lab="Ereignis!"}else if(x<.22){r=draw("g");lab="Für alle!"}
+    if(r&&(S.lastGE||[]).includes(r.c.id))r=null;if(r)S.lastGE=[r.c.id,...(S.lastGE||[])].slice(0,4)}
+  if(!r){r=draw(t);lab=label||""}
+  if(!r&&t==="a")r=draw("w");
+  if(!r&&S.forceB){S.forceB=null;r=draw(t)||draw("w")}
+  if(!r){$("ct").textContent="Keine passende Karte. Schreibt eigene Karten oder ändert die Ampeln.";return}
+  S.lastT=t;present(r,lab);
+}
+function doSwap(){
+  const pool=shuf(S.pl),sw={};
+  for(const a of pool){if(sw[a.id])continue;
+    const b=pool.find(q=>q.id!==a.id&&!sw[q.id]&&a.pa!==q.id&&S.rule==="alle"&&match(a,q));
+    if(b){sw[a.id]=b.id;sw[b.id]=a.id}}
+  S.swap=sw;S.swapLeft=Object.keys(sw).length?S.pl.length:0;
+}
+
+/* Partnertausch: größtmögliche Paarung über gegenseitige Matches, Wiederholungen vermeiden */
+const swapOK=(a,b)=>a.pa!==b.id&&S.rule==="alle"&&match(a,b)&&Object.keys(kats()).some(k=>amp(a,k)===2&&amp(b,k)===2);
+const pkey=(a,b)=>Math.min(a.id,b.id)+"-"+Math.max(a.id,b.id);
+function makeSwap(){
+  const pl=shuf(S.pl),H=S.hist||(S.hist={});let best={sc:-1,sw:{}};
+  const rec=(i,sw,sc)=>{while(i<pl.length&&sw[pl[i].id])i++;
+    if(i>=pl.length){if(sc>best.sc)best={sc,sw:{...sw}};return}
+    const a=pl[i];sw[a.id]=-1;rec(i+1,sw,sc);delete sw[a.id];
+    for(const b of pl.slice(i+1))if(!sw[b.id]&&swapOK(a,b)){sw[a.id]=b.id;sw[b.id]=a.id;rec(i+1,sw,sc+100-Math.min(60,(H[pkey(a,b)]||0)*30));delete sw[a.id];delete sw[b.id]}};
+  rec(0,{},0);
+  S.swap=Object.fromEntries(Object.entries(best.sw).filter(([,v])=>v>0).map(([k,v])=>[k,v]));
+  for(const [x,y] of Object.entries(S.swap))if(+x<y){const k=pkey({id:+x},{id:y});H[k]=(H[k]||0)+1}
+  S.swapFix=true;S.swapLeft=0;
+}
+function tauschOff(){S.swapFix=false;S.swap={};S.tausch="aus"}
+
+/* Lustautomat */
+function slot(){
+  const a=cur(),well=S.mode==="well";
+  const acts=REEL.act.filter(([w,k])=>(!well||w==="Massiere"||w==="Streichle")&&cands(a,{k,x:"{B}"}).length);
+  if(!acts.length){$("ct").textContent="Der Lustautomat findet gerade niemanden, dessen Ampel passt.";return}
+  const act=rnd(acts),places=REEL.place[S.lvl],place=rnd(places),sec=rnd(REEL.sec);
+  const b=rnd(cands(a,{k:act[1],x:"{B}"}));
+  $("choose").hidden=true;hideBody();$("ct").hidden=true;$("reels").hidden=false;
+  const sp=[...$("reels").children],lists=[REEL.act.map(x=>x[0]),places,REEL.sec.map(s=>s+" s")],fin=[act[0],place,sec+" s"];
+  let n=0;
+  const iv=setInterval(()=>{n++;sp.forEach((s,i)=>{s.textContent=n>10+i*6||reduce?fin[i]:rnd(lists[i])});if(n%2)tick(300+n*20,.04);
+    if(n>24||reduce){clearInterval(iv);chime();setTimeout(()=>present({c:{t:"a",l:S.lvl,s:sec,x:"",k:act[1]},b,html:`${esc(act[0])} <b>${esc(b.n)}</b> ${esc(place)}.`},a.n+" am Lustautomaten"),600)}},70);
+}
+
+/* Flaschendrehen */
+let bAngle=0;
+function bottle(){
+  const a=cur();
+  const anyK=b=>["kuss","streich"].some(k=>allowed(a,b,k));
+  let pool=S.pl.filter(b=>b.id!==a.id&&anyK(b));if(!pool.length)pool=S.pl.filter(b=>b.id!==a.id);
+  if(S.swapFix&&S.swap[a.id])pool=S.pl.filter(b=>b.id===S.swap[a.id]);
+  const tgt=rnd(pool),n=S.pl.length,idx=S.pl.indexOf(tgt);
+  $("choose").hidden=true;hideBody();$("ct").hidden=true;$("bottle").hidden=false;
+  $("bottle").innerHTML=S.pl.map((p,i)=>{const an=(i/n)*2*Math.PI-Math.PI/2;return `<span class="nm" data-i="${i}" style="left:${50+44*Math.cos(an)}%;top:${50+44*Math.sin(an)}%">${esc(p.n)}</span>`}).join("")+
+   `<svg viewBox="0 0 100 100" id="arrow"><defs><linearGradient id="bt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4f7"/><stop offset="1" stop-color="#e7b79a"/></linearGradient></defs><path d="M47 6h6v14c0 3 6 6 6 14v50q0 8-9 8t-9-8V34c0-8 6-11 6-14z" fill="url(#bt)"/><rect x="45" y="4" width="10" height="5" rx="2" fill="#a3204d"/></svg>`;
+  const target=idx*360/n;bAngle+=1440+((target-bAngle%360)+360)%360;
+  const ar=$("arrow");ar.style.transform=`rotate(${bAngle-1440}deg)`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ar.style.transform=`rotate(${bAngle}deg)`}));
+  setTimeout(()=>{$("bottle").querySelector(`[data-i="${idx}"]`).classList.add("hit");chime();
+    setTimeout(()=>{S.forceB=tgt;reveal("a",`Die Flasche zeigt auf ${tgt.n}`)},900)},reduce?50:3100);
+}
+
+/* Heiße Kartoffel */
+function potato(){
+  let h=S.turn;const n=S.pl.length,dur=12000+Math.random()*18000,t0=Date.now();
+  $("choose").hidden=true;hideBody();$("ct").hidden=true;$("potato").hidden=false;$("potBtn").hidden=false;
+  const paint=()=>{$("potato").innerHTML=`<div style="opacity:.9">Wer das Gerät hält, wenn es knallt, bekommt die nächste Aufgabe.</div><div class="big">${esc(S.pl[h].n)}</div><div>hält gerade die Kartoffel</div>`};
+  paint();
+  $("bPass").onclick=()=>{h=(h+1)%n;paint()};
+  let last=0;
+  const iv=setInterval(()=>{const el=Date.now()-t0;
+    if(el-last>Math.max(180,900-el/30)){last=el;tick(520,.05)}
+    if(el>=dur){clearInterval(iv);$("potBtn").hidden=true;$("card").classList.add("flash");boom();
+      S.overA=S.pl[h];setTimeout(()=>reveal("a",`Bumm! ${S.pl[h].n} hat die Kartoffel`),700)}},60);
+}
+
+/* Rubbelkarte */
+function scratch(){
+  const cv=$("scr"),box=$("cbody"),dpr=devicePixelRatio||1;
+  const x=cv.getContext("2d");if(!x)return;
+  cv.hidden=false;const W=box.clientWidth+8,H=box.clientHeight+8;cv.width=W*dpr;cv.height=H*dpr;
+  x.setTransform(dpr,0,0,dpr,0,0);x.globalCompositeOperation="source-over";
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#f3d2c2");g.addColorStop(.5,"#d9a58e");g.addColorStop(1,"#f6dccf");
+  x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle="#6b2a3a";x.font="600 italic 24px Fraunces,serif";x.textAlign="center";
+  x.fillText("Hier freirubbeln",W/2,H/2);x.font="600 14px 'Plus Jakarta Sans',sans-serif";x.fillText("oder doppelt tippen",W/2,H/2+26);
+  x.globalCompositeOperation="destination-out";x.lineWidth=46;x.lineCap="round";
+  let down=false,lx=0,ly=0,cnt=0;
+  const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  const check=()=>{const d=x.getImageData(0,0,cv.width,cv.height).data;let c=0,t=0;for(let i=3;i<d.length;i+=4*97){t++;if(d[i]===0)c++}if(c/t>.5)cv.hidden=true};
+  cv.onpointerdown=e=>{down=true;[lx,ly]=pos(e);cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(!down)return;const [px,py]=pos(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();lx=px;ly=py;if(++cnt%8===0)check()};
+  cv.onpointerup=()=>{down=false;check()};
+  cv.ondblclick=()=>{cv.hidden=true};
+}
+
+/* Klang und Effekte */
+let AC=null;
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}return AC}
+function tone(f,t0,d,v){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t0+d);o.connect(g).connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+d)}
+function chime(){try{tone(660,0,.5,.16);tone(880,.17,.6,.16)}catch(e){}}
+function tick(f,v){try{tone(f,0,.06,v)}catch(e){}}
+function boom(){try{tone(110,0,.6,.35);tone(70,.05,.8,.3)}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,80,300])}catch(e){}}
+function confetti(){
+  if(reduce)return;const cv=$("fx"),x=cv.getContext("2d");if(!x)return;const W=cv.width=innerWidth,H=cv.height=innerHeight;
+  const cols=["#f27a9b","#f6b6c6","#e7b79a","#fff4f7","#d9466f"];
+  const ps=Array.from({length:140},()=>({x:W/2,y:H/3,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:5+Math.random()*7,c:rnd(cols),r:Math.random()*6,h:Math.random()<.45}));
+  let f=0;(function step(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.08;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;
+    if(p.h){x.beginPath();x.arc(-p.s/2,0,p.s/2,Math.PI,0);x.arc(p.s/2,0,p.s/2,Math.PI,0);x.lineTo(0,p.s*1.2);x.fill()}else x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+    if(++f<110)requestAnimationFrame(step);else x.clearRect(0,0,W,H)})();
+}
+
+$("bW").onclick=()=>reveal("w");
+$("bA").onclick=()=>reveal("a");
+$("bM").onclick=()=>{S.lvlO=S.lvl+1;const r=draw("a");S.lvlO=null;
+  if(!r){$("ct").textContent="Für eine Mutprobe passt gerade keine Karte zu den Ampeln. Nimm eine normale Aufgabe.";return}
+  r.mut=true;S.lastT="a";present(r,`Mutprobe für ${cur().n}: Stufe ${S.lvl+1}`);
+  $("jok").textContent="Schaffst du sie, gibt es einen Extra-Joker"+(S.mode==="duell"?" und doppelte Punkte":"")+".";};
+const rateC=v=>{const id=S.cur?.c?.id;if(!id)return;R[id]=(R[id]||0)===v?0:v;save("r",R);$("rUp").setAttribute("aria-pressed",R[id]>0);$("rDn").setAttribute("aria-pressed",R[id]<0)};
+$("rUp").onclick=()=>rateC(1);$("rDn").onclick=()=>rateC(-1);
+$("bS").onclick=slot;
+$("bF").onclick=bottle;
+$("bP").onclick=potato;
+$("bT").onclick=()=>{
+  if(tmr){stopT();return}
+  ac();let lf=S.cur.c.s;$("bT").textContent="Timer stoppen";
+  tmr=setInterval(()=>{lf--;$("tm").textContent=lf+" s";if(lf<=5&&lf>0)tick(700,.05);
+    if(lf<=0){clearInterval(tmr);tmr=null;$("bT").hidden=true;$("tm").textContent="Zeit!";$("card").classList.add("flash");chime();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}},1000);
+};
+$("bJ").onclick=()=>{const a=cur();if(S.jok[a.id]<1)return;S.jok[a.id]--;S.st[a.id].jok++;stopT();$("jok").textContent=`Joker ${a.n}: ${S.jok[a.id]}`;reveal(S.lastT||"a")};
+$("bG").onclick=()=>{
+  const a=cur(),r=S.cur;if(S.jok[a.id]<1)return;
+  const others=S.pl.filter(c=>c.id!==a.id&&(!r.b||(c.id!==r.b.id&&allowed(c,r.b,r.c.k)))&&(!r.c.k||r.b||amp(c,r.c.k)>=1)&&!(r.wish&&r.wish.mode!=="mit"&&c.id===r.wish.from));
+  if(!others.length){$("jok").textContent="Niemand passt zum Weitergeben.";return}
+  S.jok[a.id]--;S.st[a.id].jok++;const n=rnd(others);stopT();S.overA=n;
+  $("who").textContent=`${a.n} gibt weiter an ${n.n}`;
+  $("ct").innerHTML=r.html||fill(r.c.x,n,r.b);
+  $("bJ").disabled=$("bG").disabled=true;$("bT").hidden=!r.c.s;$("tm").textContent=r.c.s?r.c.s+" s":"";flip();
+};
+function next(done){
+  stopT();
+  const a=cur(),r=S.cur;
+  if(done&&r){S.heat+=S.tempo;
+    if(r.c.t==="a"||r.c.t==="w"){S.st[a.id].done++;if(r.b)S.st[r.b.id].asB++;
+      if(S.mode==="duell"){const k=team(a);S.pts[k]=(S.pts[k]||0)+(r.c.t==="a"?(+S.lvl||1)+1:+S.lvl||1)*(r.mut?2:1)}
+      if(r.mut){S.st[a.id].mut++;S.jok[a.id]++;confetti()}
+      if(r.wish){S.wish=S.wish.filter(w=>w!==r.wish);S.wdone++;S.st[a.id].wish++;chime()}}}
+  S.cur=null;S.overA=null;S.forceB=null;S.tc++;
+  if(!S.swapFix&&S.swapLeft>0){S.swapLeft--;if(!S.swapLeft)S.swap={}}
+  S.turn++;if(S.turn>=S.pl.length){S.turn=0;S.round++;if(S.swapFix&&S.tausch==="rund")makeSwap()}
+  saveGame();show();
+  if(S.mode==="well")return;
+  if(S.dur){const fr=(Date.now()-S.t0)/S.dur,tg=Math.min(maxL(),fr<.25?1:fr<.55?2:3);
+    if(fr>=.9&&!S.asked.frei){S.asked.frei=1;$("ct").textContent=`Laut Zeitplan bleiben noch etwa ${left()} Minuten. Wenn alle mögen, wechselt ins Freie Spiel. Oder spielt einfach weiter.`;return}
+    if(tg>S.lvl&&!S.asked[S.lvl]){S.asked[S.lvl]=1;startVote(`Laut Zeitplan wäre jetzt Stufe ${tg} dran. `);return}}
+  if(S.heat>=100&&S.lvl<maxL()){$("card").classList.add("flash");startVote("Das Hitzemeter ist voll. ")}
+}
+$("bD").onclick=()=>next(true);
+$("bN").onclick=()=>next(false);
+
+/* Anonyme Stimmungsabfrage */
+function startVote(reason){
+  stopT();hideBody();S.vote={i:0,v:[],reason:reason||""};
+  $("choose").hidden=true;$("act").hidden=true;$("rate").hidden=true;$("voteB").hidden=false;
+  $("who").textContent="Stimmungsabfrage";voteStep();
+}
+function voteStep(){
+  const V=S.vote,n=S.pl.length;
+  if(V.i>=n){
+    const slow=V.v.filter(x=>x===0).length,more=V.v.filter(x=>x===2).length;let msg;
+    if(slow){S.heat=40;msg="Mindestens eine Person möchte es gemütlicher angehen. Ihr bleibt auf dieser Stufe und lasst euch Zeit."}
+    else if(more>n/2&&S.mode!=="well"&&S.lvl>=maxL()&&S.lvl<3){S.heat=Math.min(S.heat,60);msg="Die Mehrheit will mehr. Stufe 3 Heiß gibt es in der Vollversion."}
+    else if(more>n/2&&S.mode!=="well"&&S.lvl<maxL()){S.lvl++;S.heat=0;msg=`Die Mehrheit will mehr. Willkommen in Stufe ${S.lvl}: ${LV[S.lvl]}.`;confetti();chime()}
+    else{S.heat=Math.min(S.heat,60);msg=S.lvl>=3&&more>n/2?"Die Mehrheit will mehr, und ihr seid schon auf der heißesten Stufe. Zeit für Freies Spiel?":"Die Runde sagt: Das Tempo passt genau so."}
+    $("ct").textContent=msg;$("voteB").innerHTML=`<button class="main" data-go>Weiterspielen</button>`;S.vote=null;renderBar();saveGame();return}
+  const p=S.pl[V.i];
+  $("ct").textContent=(V.i===0?V.reason+"Alle stimmen verdeckt ab. ":"")+`Gib das Gerät an ${p.n}.`;
+  $("voteB").innerHTML=`<button class="main" data-me>Ich bin ${esc(p.n)}</button>`;
+}
+$("voteB").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.hasAttribute("data-go")){show();return}
+  if(b.hasAttribute("data-me")){$("ct").textContent="Wie geht es dir mit dem Tempo? Niemand sieht deine Antwort.";
+    $("voteB").innerHTML=`<button data-v="0">Langsamer</button><button data-v="1">Passt so</button><button class="main" data-v="2">Gern mehr</button>`;return}
+  if(b.dataset.v){S.vote.v.push(+b.dataset.v);S.vote.i++;voteStep()}};
+$("wishB").onclick=()=>{if(!S||!S.pl)return;if(!PREM()){unlock();return}stopT();
+  $("wWho").innerHTML=S.pl.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join("");$("wForm").innerHTML=wishForm(0);$("wOv").hidden=false;$("wWho").focus()};
+$("wCancel").onclick=()=>{$("wForm").innerHTML="";$("wOv").hidden=true};
+$("wSave").onclick=()=>{const w=readWish($("wForm").querySelector(".wish"),+$("wWho").value);if(!w.x)return;
+  S.wish.push(w);$("wForm").innerHTML="";$("wOv").hidden=true;$("jok").textContent="Ein neuer Wunsch liegt jetzt im Stapel.";saveGame()};
+$("tauschB").onclick=()=>{if(!S||!S.pl)return;if(!PREM()){unlock();return}
+  if(S.swapFix){tauschOff();show();$("ct").textContent="Partnertausch beendet. Ab jetzt spielt jedes Paar wieder miteinander."}
+  else{S.tausch=O.tausch==="aus"?"fest":O.tausch;makeSwap();show();
+    $("ct").textContent="Partnertausch beginnt. Wer mit wem getauscht ist, bleibt ein Geheimnis, bis die erste Karte kommt.";confetti()}
+  saveGame()};
+$("mood").onclick=()=>{if(S&&S.pl&&!S.vote)startVote("")};
+$("lvls").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;
+  if(b.dataset.l==="frei"){stopT();hideBody();$("card").dataset.l=S.mode==="well"?"w":3;$("who").textContent="Ende der Runden";$("ct").textContent="Freies Spiel. Das Spiel hat seinen Job getan. Ab jetzt macht jeder, worauf er Lust hat, mit wem es beide wollen.";["choose","act","voteB","potBtn","rate"].forEach(i=>$(i).hidden=true);flip();confetti();return}
+  if(+b.dataset.l>maxL()){unlock();return}
+  const up=+b.dataset.l>S.lvl;S.lvl=+b.dataset.l;S.heat=0;saveGame();show();if(up)confetti()};
+$("pause").onclick=()=>{stopT();$("ov").hidden=false;$("resume").focus()};
+$("resume").onclick=()=>{$("ov").hidden=true};
+$("back").onclick=()=>askPin(()=>{stopT();saveGame();show1("home");renderP();checkResume()},"Zurück ins Menü nur mit Gastgeber-PIN. Das Spiel bleibt gespeichert.");
+const candle=()=>{const on=document.documentElement.classList.toggle("candle");$("candle").setAttribute("aria-pressed",on);$("spCandle").setAttribute("aria-pressed",on)};
+$("candle").onclick=candle;$("spCandle").onclick=candle;
+
+/* ---------- Speed-Dating ---------- */
+let SP=null;
+function startSpeed(){
+  const ids=shuf(PL);if(ids.length%2)ids.push(null);
+  SP={arr:ids,r:0,sec:O.speed*60,left:O.speed*60,iv:null,used:[]};
+  S={pl:PL,mode:"speed",st:{}};show1("speed");renderSpeed();scrollTo(0,0);
+}
+function roundPairs(){
+  const a=SP.arr,n=a.length,k=SP.r%(n-1),rest=a.slice(1),rot=[a[0],...rest.slice(k),...rest.slice(0,k)],out=[];
+  for(let i=0;i<n/2;i++)out.push([rot[i],rot[n-1-i]]);return out;
+}
+function q(){let f=QUEST.filter(x=>!SP.used.includes(x));if(!f.length){SP.used=[];f=QUEST}const x=rnd(f);SP.used.push(x);return x}
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function renderSpeed(){
+  clearInterval(SP.iv);SP.iv=null;SP.left=SP.sec;
+  $("spH").textContent=`Runde ${SP.r+1} von ${SP.arr.length-1}`;$("spTm").textContent=fmt(SP.left);$("spGo").textContent="Zeit starten";
+  $("spList").innerHTML=roundPairs().map(([a,b])=>{
+    if(!a||!b){const p=a||b;return `<div class="pair"><b>${esc(p.n)} hat Pause</b><p>Zeit für ein Getränk oder einen Blick in die Runde.</p></div>`}
+    const pp=a.pa===b.id;
+    return `<div class="pair"><b>${esc(a.n)} &amp; ${esc(b.n)}</b><p>${pp?"Ihr seid diese Runde zusammen. Erzählt euch, wen ihr bisher am spannendsten fandet.":esc(q())}</p></div>`}).join("");
+}
+$("spGo").onclick=()=>{
+  if(SP.iv){clearInterval(SP.iv);SP.iv=null;$("spGo").textContent="Weiter";return}
+  ac();$("spGo").textContent="Anhalten";
+  SP.iv=setInterval(()=>{SP.left--;$("spTm").textContent=fmt(Math.max(0,SP.left));if(SP.left<=5&&SP.left>0)tick(700,.05);
+    if(SP.left<=0){clearInterval(SP.iv);SP.iv=null;$("spTm").textContent="Wechseln!";chime();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}},1000);
+};
+$("spNext").onclick=()=>{SP.r++;if(SP.r>=SP.arr.length-1){clearInterval(SP.iv);$("spH").textContent="Alle haben sich getroffen";$("spList").innerHTML='<div class="pair"><b>Jeder hat mit jedem gesprochen.</b><p>Weiter geht es zum Beispiel im Modus Klassisch.</p></div>';$("spTm").textContent="0:00";confetti();return}renderSpeed()};
+$("spBack").onclick=()=>askPin(()=>{clearInterval(SP?.iv);show1("home")});
+$("spEnd").onclick=()=>askPin(()=>{clearInterval(SP?.iv);endGame()});
+
+/* ---------- Urkunden ---------- */
+let AW=[];
+function endGame(){
+  stopT();AW=[];drop("game");
+  const pl=S.pl,st=S.st||{};
+  const best=(f,min=1)=>{let m=null;pl.forEach(p=>{const v=st[p.id]?f(st[p.id]):0;if(v>=min&&(!m||v>m.v))m={p,v}});return m};
+  if(S.mode==="duell"){const ks=Object.keys(S.pts);if(ks.length){const k=ks.sort((a,b)=>S.pts[b]-S.pts[a])[0];AW.push(["Siegerpaar im Duell",tname(k),S.pts[k]+" Punkte"])}}
+  let m=best(s=>s.done);if(m)AW.push(["Mutigste Seele",m.p.n,m.v+" erledigte Karten"]);
+  m=best(s=>s.asB);if(m)AW.push(["Herzensbrecher des Abends",m.p.n,m.v+" Mal ausgewählt"]);
+  m=best(s=>s.mut);if(m)AW.push(["Mutprobe-Champion",m.p.n,m.v+" Mutproben bestanden"]);
+  m=best(s=>s.wish);if(m)AW.push(["Wunscherfüller",m.p.n,m.v+" geheime Wünsche erfüllt"]);
+  if(S.wdone)AW.push(["Geheime Wünsche",S.wdone+" erfüllt","Von wem sie kamen, bleibt ein Geheimnis"]);
+  m=best(s=>s.jok);if(m)AW.push(["Joker-Profi",m.p.n,m.v+" Joker eingesetzt"]);
+  if(S.mode==="speed")AW.push(["Speed-Dating geschafft","Alle zusammen",(SP?SP.r:0)+" Runden geplaudert"]);
+  AW.push(["Danke für den Abend",pl.map(p=>p.n).join(", "),"Ihr wart eine tolle Runde"]);
+  $("awards").innerHTML=AW.map(a=>`<div class="award"><small>${esc(a[0])}</small><b>${esc(a[1])}</b><small>${esc(a[2])}</small></div>`).join("");
+  $("copied").textContent="";show1("endS");confetti();chime();scrollTo(0,0);
+}
+$("end").onclick=()=>askPin(endGame,"Den Abend beenden nur mit Gastgeber-PIN.");
+$("copy").onclick=async()=>{const t="Urkunden des Abends (Knistern)\n"+AW.map(a=>`${a[0]}: ${a[1]} (${a[2]})`).join("\n");
+  try{await navigator.clipboard.writeText(t);$("copied").textContent="Kopiert. Ihr könnt den Text jetzt in eure Gruppe einfügen."}catch(e){$("copied").textContent="Kopieren wurde vom Browser blockiert."}};
+$("again").onclick=()=>{show1("home");renderP();checkResume()};
+
+/* ---------- Vollversion ---------- */
+function unlock(){if(!CFG.gate)return;$("unMsg").textContent="";const pc=load("pendingCode","");if(pc&&!$("unCode").value)$("unCode").value=pc;$("unBuy").href=CFG.buy;$("unOv").hidden=false;$("unCode").focus()}
+function renderLic(){if(!CFG.gate){$("licBox").hidden=true;return}$("licBox").hidden=false;
+  $("licBox").innerHTML=PREM()?`<b class="serif" style="font-size:19px">Vollversion aktiv</b><p class="hint" style="margin:4px 0 0">Alle Stufen, Kategorien und Funktionen sind freigeschaltet. Danke!</p>`:
+   `<b class="serif" style="font-size:19px">Grundversion</b><p class="hint" style="margin:4px 0 0">Flirt und Prickelnd, Speed-Dating, Wellness und Paarduell sind frei. Stufe 3, Partnertausch, Wünsche und weitere Kategorien gibt es mit der Vollversion.</p><div class="btns"><button class="main" id="licGo">Vollversion freischalten</button></div>`}
+$("licBox").addEventListener("click",e=>{if(e.target.id==="licGo")unlock()});
+$("unClose").onclick=()=>{$("unOv").hidden=true};
+$("unCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("unGo").click()});
+$("unGo").onclick=async()=>{const code=$("unCode").value.trim();if(code.replace(/[^a-z0-9]/gi,"").length<12){$("unMsg").textContent="Bitte den vollständigen Code eingeben.";return}
+  $("unGo").disabled=true;$("unMsg").textContent="Prüfe den Code …";
+  try{const r=await fetch(CFG.api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,device:DEV})});const j=await r.json();
+    if(j.ok){LIC={ok:1,plan:j.plan||"voll",at:Date.now()};save("lic",LIC);$("unOv").hidden=true;$("unCode").value="";
+      renderLic();renderModes();renderPacks();if(S&&S.pl&&!$("play").hidden)show();confetti();chime()}
+    else $("unMsg").textContent=j.msg||"Der Code wurde nicht angenommen."}
+  catch(e){$("unMsg").textContent="Keine Verbindung zum Server. Bitte Internetverbindung prüfen und erneut versuchen."}
+  $("unGo").disabled=false};
+$("oStart").addEventListener("change",()=>{if(!PREM()&&+$("oStart").value>maxL()){$("oStart").value=O.start=maxL();save("o",O);unlock()}});
+$("oTausch").addEventListener("change",()=>{if(!PREM()&&$("oTausch").value!=="aus"){$("oTausch").value=O.tausch="aus";save("o",O);renderModes();unlock()}});
+{const g1=$("ipGo").onclick;$("ipGo").onclick=()=>PREM()?g1():unlock();
+ const g2=$("pkFile").onchange;$("pkFile").onchange=e=>{if(PREM())g2(e);else{$("pkFile").value="";unlock()}};}
+if(!window.claude)$("pkSave").hidden=false;
+if(CFG.legal)$("legal").hidden=false;
+if(CFG.pwa&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true))$("instBox").hidden=false;
+if(CFG.pwa&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+$("ageYes").onclick=()=>{save("age",1);$("ageOv").hidden=true;if(!load("intro",0))intro()};
+$("ageNo").onclick=()=>{$("ageMsg").textContent="Schade, Knistern ist leider nur für Erwachsene. Bitte schließe diese Seite."};
+
+uid=Math.max(uid,...P.map(p=>p.id));
+renderModes();renderP();renderOwn();renderPacks();checkResume();renderLic();
+if(CFG.age&&!load("age",0))$("ageOv").hidden=false;
+else if(!load("intro",0))intro();
+}
+</script>
+</body>
+</html>

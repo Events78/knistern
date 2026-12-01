@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knistern installieren</title>
+<meta name="theme-color" content="#13070d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Fraunces";font-weight:600;font-style:italic;font-display:swap;src:url(fonts/fraunces-latin-600-italic.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#13070d;--panel:#22101a;--ink:#fbeef2;--soft:#c9a3b1;--line:#3d2030;--rose:#f27a9b;--gold:#e7b79a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh;
+  background:radial-gradient(800px 480px at 85% -8%,rgba(242,122,155,.2),transparent 60%),radial-gradient(700px 480px at -10% 40%,rgba(125,18,56,.35),transparent 62%),var(--bg);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.w{max-width:640px;margin:0 auto;padding:clamp(22px,5vw,48px) 18px 96px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:64px;height:64px;border-radius:16px;box-shadow:0 14px 34px -14px rgba(217,70,111,.75)}
+h1{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(34px,8vw,48px);line-height:1.05;margin:0}
+.sub{color:var(--soft);margin:14px 0 0}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;margin-top:22px}
+.card h2{font-size:20px;margin:0 0 6px}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:rgba(242,122,155,.16);border:1px solid rgba(231,183,154,.45);color:var(--gold)}
+.steps b{display:block}
+.ico{display:inline-flex;vertical-align:-6px;width:28px;height:28px;border-radius:8px;background:#2c1522;border:1px solid var(--line);align-items:center;justify-content:center;margin:0 2px}
+button,.btn{font:inherit;font-weight:800;font-size:17px;min-height:56px;width:100%;border-radius:999px;border:0;cursor:pointer;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#f590ab,#d9466f 55%,#a3204d);box-shadow:0 14px 34px -14px rgba(217,70,111,.75),inset 0 1px 0 rgba(255,255,255,.35);margin-top:16px}
+.btn.sec{background:#2c1522;border:1px solid rgba(246,182,198,.25);box-shadow:none;font-weight:700}
+.code{font-family:ui-monospace,monospace;font-size:22px;letter-spacing:.06em;background:#170a11;border:1px dashed var(--gold);border-radius:14px;padding:12px;text-align:center;margin-top:10px;user-select:all;word-break:break-all}
+.hint{color:var(--soft);font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.tabs button{width:auto;min-height:42px;margin:0;font-size:14px;padding:6px 16px;background:#2c1522;border:1px solid var(--line);box-shadow:none;font-weight:700}
+.tabs button[aria-pressed=true]{background:#f6b6c6;color:#4a0c22;border-color:#f6b6c6}
+.arrow{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);color:#4a0c22;background:#f6b6c6;border-radius:999px;padding:6px 16px;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 10px 24px -8px rgba(0,0,0,.7);animation:bob 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+@media(prefers-reduced-motion:reduce){.arrow{animation:none}}
+footer{margin-top:36px;font-size:14px;color:var(--soft)}footer a{color:#f6b6c6}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="brand"><img src="icons/icon-192.png" alt=""><div><h1>Knistern</h1><span class="hint">Das Partyspiel für offene Abende</span></div></div>
+  <p class="sub" id="intro">In einer Minute als App auf deinem Gerät. Danach startet Knistern vom Startbildschirm, im Vollbild und auch ohne Internet.</p>
+
+  <div class="card" id="done" hidden>
+    <h2>Knistern ist installiert</h2>
+    <p class="hint" style="margin:0">Du kannst das Spiel ab jetzt direkt über das Symbol auf deinem Startbildschirm öffnen.</p>
+    <a class="btn" href="./">Spiel öffnen</a>
+  </div>
+
+  <div class="card" id="codeBox" hidden>
+    <h2>Dein Freischaltcode</h2>
+    <p class="hint" style="margin:0">Den brauchst du gleich in der App. Am besten jetzt kopieren.</p>
+    <div class="code" id="code"></div>
+    <button class="btn sec" id="copy" type="button">Code kopieren</button>
+  </div>
+
+  <div class="tabs" role="group" aria-label="Gerät wählen">
+    <button data-p="ios">iPhone und iPad</button><button data-p="android">Android</button><button data-p="desktop">Computer</button>
+  </div>
+
+  <div class="card" data-show="ios">
+    <h2>iPhone und iPad</h2>
+    <p class="hint" style="margin:0" id="iosHint">Diese Seite in Safari öffnen, dann:</p>
+    <ol class="steps">
+      <li><div><b>Auf „Teilen“ tippen</b><span class="hint">Das Symbol <span class="ico"><svg width="16" height="18" viewBox="0 0 16 20" fill="none" stroke="#f6b6c6" stroke-width="1.8"><path d="M8 13V1M4 5l4-4 4 4M2 9v9h12V9"/></svg></span> findest du unten in der Leiste, auf dem iPad oben rechts.</span></div></li>
+      <li><div><b>„Zum Home-Bildschirm“ wählen</b><span class="hint">Etwas nach unten wischen, falls der Eintrag nicht gleich sichtbar ist. Er hat dieses Symbol: <span class="ico"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#f6b6c6" stroke-width="1.8"><rect x="2" y="2" width="16" height="16" rx="4"/><path d="M10 6v8M6 10h8"/></svg></span></span></div></li>
+      <li><div><b>Oben rechts auf „Hinzufügen“ tippen</b><span class="hint">Fertig. Knistern liegt jetzt als App auf deinem Startbildschirm.</span></div></li>
+    </ol>
+    <p class="hint">In Chrome oder anderen Browsern auf dem iPhone geht es ab iOS 16.4 genauso über das Teilen-Symbol. Klappt es nicht, die Seite in Safari öffnen.</p>
+  </div>
+
+  <div class="card" data-show="android">
+    <h2>Android</h2>
+    <div id="andBtn" hidden><p class="hint" style="margin:0">Ein Tipp genügt:</p><button id="install" type="button">Knistern installieren</button></div>
+    <div id="andManual">
+      <p class="hint" style="margin:0">In Chrome oder Samsung Internet:</p>
+      <ol class="steps">
+        <li><div><b>Menü öffnen</b><span class="hint">Die drei Punkte <span class="ico"><svg width="6" height="18" viewBox="0 0 6 20" fill="#f6b6c6"><circle cx="3" cy="3" r="2.2"/><circle cx="3" cy="10" r="2.2"/><circle cx="3" cy="17" r="2.2"/></svg></span> oben rechts, bei Samsung Internet unten.</span></div></li>
+        <li><div><b>„App installieren“ oder „Zum Startbildschirm hinzufügen“ tippen</b><span class="hint">Je nach Browser heißt der Eintrag etwas anders.</span></div></li>
+        <li><div><b>Bestätigen</b><span class="hint">Knistern erscheint auf dem Startbildschirm und in der App-Übersicht.</span></div></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card" data-show="desktop">
+    <h2>Laptop und PC</h2>
+    <div id="deskBtn" hidden><button id="install2" type="button">Knistern installieren</button></div>
+    <ol class="steps">
+      <li><div><b>Chrome oder Edge</b><span class="hint">In der Adresszeile rechts auf das Installieren-Symbol klicken oder im Menü „App installieren“ wählen.</span></div></li>
+      <li><div><b>Safari auf dem Mac</b><span class="hint">Im Menü „Ablage“ den Eintrag „Zum Dock hinzufügen“ wählen.</span></div></li>
+      <li><div><b>Firefox</b><span class="hint">Firefox kann Web-Apps nicht installieren. Spielen geht trotzdem ganz normal im Browser, oder du nutzt Chrome oder Edge.</span></div></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Danach</h2>
+    <ol class="steps">
+      <li><div><b>Knistern vom Startbildschirm öffnen</b><span class="hint">Beim ersten Start einmal mit Internet, damit alles gespeichert wird.</span></div></li>
+      <li><div><b>„Vollversion freischalten“ tippen</b><span class="hint">Deinen Freischaltcode eingeben. Ohne Code spielst du die kostenlose Grundversion.</span></div></li>
+    </ol>
+    <a class="btn sec" href="./">Lieber direkt im Browser spielen</a>
+  </div>
+
+  <footer><a href="kaufen.html">Vollversion</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · Nur für Erwachsene ab 18 Jahren</footer>
+</div>
+<div class="arrow" id="arrow" hidden>Teilen-Symbol hier unten ↓</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ua=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/.test(ua);
+const isSafari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|Chrome|Android/.test(ua);
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+let plat=isIOS?"ios":isAndroid?"android":"desktop";
+
+function show(p){plat=p;document.querySelectorAll("[data-show]").forEach(c=>c.hidden=c.dataset.show!==p);
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===p));
+  $("arrow").hidden=!(p==="ios"&&isIOS&&isSafari&&/iPhone|iPod/.test(ua)&&!standalone)}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)show(b.dataset.p)});
+if(isIOS&&!isSafari)$("iosHint").textContent="Du nutzt nicht Safari. Am zuverlässigsten klappt es, wenn du diese Seite in Safari öffnest. Dann:";
+
+// Freischaltcode aus dem Link (#code=...) anzeigen. Der Teil nach # wird nicht an den Server geschickt.
+const m=location.hash.match(/code=([A-Za-z0-9-]{12,24})/);
+if(m){const c=m[1].toUpperCase();$("code").textContent=c;$("codeBox").hidden=false;try{localStorage.setItem("kn3_pendingCode",JSON.stringify(c))}catch(e){}
+  $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(c);$("copy").textContent="Kopiert"}catch(e){$("copy").textContent="Bitte Code markieren und kopieren"}}}
+
+if(standalone){$("done").hidden=false;$("intro").hidden=true}
+
+// Echter Installieren-Knopf, wo der Browser ihn anbietet (Chrome, Edge, Samsung Internet)
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("andBtn").hidden=false;$("andManual").hidden=true;$("deskBtn").hidden=false});
+const doInstall=async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice;deferred=null;$("andBtn").hidden=true;$("deskBtn").hidden=true;$("andManual").hidden=false;
+  if(r&&r.outcome==="accepted"){$("done").hidden=false;$("intro").hidden=true;scrollTo(0,0)}};
+$("install").onclick=doInstall;$("install2").onclick=doInstall;
+addEventListener("appinstalled",()=>{$("done").hidden=false;$("intro").hidden=true});
+
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+show(plat);
+}
+</script>
+</body>
+</html>

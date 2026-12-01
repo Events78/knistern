@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Anleitung · Knistern per E-Mail</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#13070d;color:#fbeef2;font:17px/1.65 system-ui,"Segoe UI",sans-serif}
+.w{max-width:760px;margin:0 auto;padding:clamp(20px,5vw,48px) 18px 70px}
+h1{font:italic 600 clamp(32px,6vw,46px)/1.05 Georgia,serif;margin:0 0 10px}
+h2{font:600 24px/1.2 Georgia,serif;margin:38px 0 10px;color:#f6b6c6}
+h3{font-size:18px;margin:22px 0 6px}
+.sub{color:#c9a3b1}
+.box{background:#22101a;border:1px solid #3d2030;border-radius:18px;padding:16px 18px;margin:14px 0}
+.warn{border-color:#e7b79a}
+ol{padding-left:1.3em}li{margin:6px 0}
+code,kbd{background:#2c1522;border:1px solid #3d2030;border-radius:6px;padding:1px 6px;font-size:.92em}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid #3d2030}th{color:#e7b79a}
+a{color:#f6b6c6}
+</style></head><body><div class="w"><h1>Knistern per E-Mail verkaufen</h1>
+<p class="sub">Schritt-für-Schritt-Anleitung zum Testen und Verkaufen. Diese Datei kannst du jederzeit wieder öffnen.</p>
+
+<div class="box"><b>Was im Ordner liegt</b><br>
+<code>Knistern-Lizenzgenerator.html</code>: dein Werkzeug als Verkäufer. Damit erstellst du für jeden Käufer eine persönliche Spieldatei und schaltest Geräte frei. Nur für dich, niemals weitergeben.<br>
+<code>ANLEITUNG-LESEN-ZUERST.html</code>: diese Anleitung.</div>
+
+<h2>Teil 1: Vorbereitung (einmalig, 5 Minuten)</h2>
+<h3>1. ZIP-Datei entpacken</h3>
+<ol>
+<li><b>Windows:</b> Rechtsklick auf die ZIP-Datei, dann „Alle extrahieren …“ und „Extrahieren“. Nicht direkt im ZIP-Fenster öffnen, sonst merkt sich der Generator nichts.</li>
+<li><b>Mac:</b> Doppelklick auf die ZIP-Datei. Es entsteht ein normaler Ordner.</li>
+<li>Den entpackten Ordner an einen festen Ort legen, zum Beispiel in <code>Dokumente</code>, und den Generator dort nicht mehr verschieben.</li>
+</ol>
+<h3>2. Generator öffnen</h3>
+<ol>
+<li>Rechtsklick auf <code>Knistern-Lizenzgenerator.html</code>, dann „Öffnen mit“ und <b>Google Chrome</b> oder <b>Microsoft Edge</b> wählen. Firefox geht auch. Den Generator immer mit demselben Browser öffnen, dort speichert er Schlüssel und Verkaufsliste.</li>
+<li>Es öffnet sich ein Browserfenster mit dem Titel „Knistern Lizenzgenerator“. Eine Internetverbindung ist nicht nötig.</li>
+</ol>
+<h3>3. Geheimen Schlüssel erzeugen und sichern</h3>
+<ol>
+<li>Auf <b>„Neuen Schlüssel erzeugen“</b> klicken.</li>
+<li>Der Browser lädt die Datei <code>knistern-schluessel-GEHEIM.json</code> herunter (meist in den Ordner <code>Downloads</code>). Fragt der Browser nach, „Behalten“ oder „Speichern“ wählen.</li>
+<li>Diese Datei auf einen USB-Stick oder in einen sicheren Ordner kopieren. Sie ist dein Generalschlüssel: Ohne sie kannst du für bereits verkaufte Dateien keine Geräte mehr freischalten. Niemals per Mail verschicken.</li>
+<li>Unten bei „Deine Kontakt-E-Mail“ deine E-Mail-Adresse eintragen. Sie erscheint später im Aktivierungsfenster deiner Käufer.</li>
+</ol>
+
+<h2>Teil 2: Selbst testen (10 Minuten)</h2>
+<h3>4. Testdatei für dich erstellen</h3>
+<ol>
+<li>Im Generator bei „Name des Käufers“ deinen eigenen Namen eintragen, zum Beispiel „Test Holger“.</li>
+<li>Den Haken bei <b>„Geräte-Aktivierung verlangen“</b> gesetzt lassen und als Höchstzahl <code>3</code> stehen lassen.</li>
+<li>Auf <b>„Persönliche Spieldatei erstellen“</b> klicken. Der Browser lädt <code>Knistern-Test-Holger.html</code> herunter.</li>
+<li>Edge oder Chrome warnen eventuell, dass HTML-Dateien gefährlich sein können. Das ist eine allgemeine Vorsicht. Auf „Behalten“ klicken.</li>
+</ol>
+<h3>5. Spieldatei öffnen und aktivieren (so wie dein Käufer)</h3>
+<ol>
+<li>Im Ordner <code>Downloads</code> die Datei <code>Knistern-Test-Holger.html</code> doppelt anklicken. Sie öffnet sich im Browser.</li>
+<li>Es erscheint das Fenster <b>„Einmalige Aktivierung“</b> mit einem Gerätecode wie <code>KN-ABCD-EFGH-JKLM-NPQR</code>.</li>
+<li>Auf „Gerätecode kopieren“ klicken.</li>
+<li>Zurück zum Generator wechseln. Bei <b>„2. Gerät freischalten“</b> den Code einfügen (<kbd>Strg</kbd>+<kbd>V</kbd>, am Mac <kbd>⌘</kbd>+<kbd>V</kbd>) und auf „Aktivierungscode erstellen“ klicken.</li>
+<li>Darunter erscheint ein fertiger Antworttext mit einer langen Zeichenkette. Nur diese lange Zeichenkette markieren und kopieren, oder den ganzen Text kopieren und im Spiel nur die Zeichenkette einfügen.</li>
+<li>Zurück zur Spieldatei, die Zeichenkette in das Feld „Aktivierungscode“ einfügen und auf <b>„Aktivieren“</b> klicken.</li>
+<li>Es folgen die Altersabfrage und die kurze Einführung. Oben steht jetzt „Lizenziert für Test Holger“. Fertig.</li>
+</ol>
+<h3>6. Kopierschutz ausprobieren</h3>
+<ol>
+<li>Die Spieldatei schließen und noch einmal öffnen: Sie startet direkt ohne neue Aktivierung.</li>
+<li>Die Spieldatei in einem anderen Browser öffnen (zum Beispiel Firefox statt Chrome): Das zählt wie ein neues Gerät, es wird wieder ein Gerätecode verlangt. Der alte Aktivierungscode passt nicht.</li>
+<li>Im Generator unter „3. Verkäufe“ siehst du, wie viele Geräte schon aktiviert sind. Ist das Maximum erreicht, verweigert der Generator weitere Codes, bis du die Zahl erhöhst.</li>
+</ol>
+<h3>7. Auf dem Handy testen</h3>
+<ol>
+<li>Die Spieldatei per Mail an dich selbst schicken und auf dem Handy öffnen.</li>
+<li>Öffnet sich nur eine Vorschau und reagieren die Knöpfe nicht, die Datei zuerst speichern (Android: herunterladen und in Chrome öffnen; iPhone: in der Dateien-App sichern). Auf vielen Handys bleibt das trotzdem unzuverlässig. Für Handys ist die Online-Fassung mit Installationslink gedacht.</li>
+</ol>
+
+<h2>Teil 3: Echter Verkauf</h2>
+<ol>
+<li>Käufer bezahlt, zum Beispiel per Überweisung.</li>
+<li>Im Generator Name, E-Mail und Bestellnummer eintragen und die Spieldatei erstellen.</li>
+<li>Den vorgeschlagenen Mailtext kopieren, in deine Mail einfügen und die Datei <code>Knistern-Name.html</code> anhängen.</li>
+<li>Der Käufer antwortet mit seinem Gerätecode. Im Generator den Aktivierungscode erzeugen und den fertigen Antworttext zurückschicken.</li>
+</ol>
+
+<h2>Wenn etwas nicht klappt</h2>
+<table>
+<tr><th>Was passiert</th><th>Lösung</th></tr>
+<tr><td>Der Generator zeigt nach dem Neuöffnen wieder „Neuen Schlüssel erzeugen“</td><td>Er wurde in einem anderen Browser oder aus einem anderen Ordner geöffnet. Nicht neu erzeugen, sondern „Sicherung laden“ und die Datei <code>knistern-schluessel-GEHEIM.json</code> auswählen.</td></tr>
+<tr><td>Spiel zeigt „Datei verändert“</td><td>Die Datei wurde bearbeitet oder beim Versand beschädigt, manche Mailprogramme verändern HTML-Anhänge. Eine neue Datei erstellen und als ZIP-Datei verpackt verschicken.</td></tr>
+<tr><td>Spiel zeigt „Browser nicht unterstützt“</td><td>Mit einem aktuellen Chrome, Edge, Firefox oder Safari öffnen.</td></tr>
+<tr><td>„Dieser Aktivierungscode passt nicht zu diesem Gerät“</td><td>Der Code wurde nicht vollständig kopiert oder gehört zu einem anderen Gerät oder Browser. Neuen Gerätecode schicken lassen.</td></tr>
+<tr><td>Käufer muss nach Tagen erneut aktivieren</td><td>Die Browserdaten wurden gelöscht oder die Datei wurde in Firefox in einen anderen Ordner verschoben. Im Generator ein weiteres Gerät freigeben.</td></tr>
+<tr><td>Der Download wird blockiert</td><td>In der Download-Leiste des Browsers auf „Behalten“ klicken. In Edge über die drei Punkte neben dem Download.</td></tr>
+<tr><td>Word- oder PDF-Pakete lassen sich im Spiel nicht hochladen</td><td>Dafür braucht das Spiel einmal Internet. Textdateien gehen immer.</td></tr>
+</table>
+
+<div class="box warn"><b>Gut zu wissen:</b> Der Schutz besteht aus dem sichtbaren Namen, einer digitalen Signatur und der Geräte-Aktivierung. Gegen normales Weiterleiten wirkt das zuverlässig. Wer sich gut mit Programmierung auskennt, kann jede Prüfung im Browser umgehen. Einen hundertprozentigen Kopierschutz gibt es bei verschickten Dateien nicht.</div></div></body></html>
