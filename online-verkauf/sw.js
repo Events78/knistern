@@ -1,6 +1,6 @@
 // Knistern Service Worker: hält das Spiel offline verfügbar.
 // Nach jeder Änderung an index.html die Versionsnummer erhöhen, damit Geräte das Update laden.
-const VERSION = "knistern-v2";
+const VERSION = "knistern-v3";
 const CORE = ["./", "index.html", "install.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "fonts/fraunces-latin-500-normal.woff2", "fonts/fraunces-latin-500-italic.woff2", "fonts/fraunces-latin-600-normal.woff2", "fonts/fraunces-latin-600-italic.woff2",
   "fonts/plus-jakarta-sans-latin-400-normal.woff2", "fonts/plus-jakarta-sans-latin-600-normal.woff2", "fonts/plus-jakarta-sans-latin-700-normal.woff2", "fonts/plus-jakarta-sans-latin-800-normal.woff2"];
